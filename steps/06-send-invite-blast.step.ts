@@ -37,7 +37,7 @@ export const handler: Handlers['SendInviteBlast'] = async ({ emit, logger, state
     }
     
     // Get all active friends
-    const allFriends = await state.getAll('friends')
+    const allFriends = await state.get('friends', '*')
     const activeFriends = Object.values(allFriends).filter(
       (friend: any) => friend.active === true
     ) as Friend[]

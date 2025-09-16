@@ -79,7 +79,7 @@ export const handler: Handlers['BookFromSignedLink'] = async (req, { emit, logge
     }
     
     // Get current confirmed bookings count
-    const allBookings = await state.getAll('bookings')
+    const allBookings = await state.get('bookings', '*')
     const confirmedBookings = Object.values(allBookings).filter(
       (booking: any) => booking.sessionId === sessionId && booking.status === 'confirmed'
     )
@@ -166,8 +166,8 @@ export const handler: Handlers['BookFromSignedLink'] = async (req, { emit, logge
 }
 
 async function getSessionRoster(sessionId: string, state: any) {
-  const allBookings = await state.getAll('bookings')
-  const allFriends = await state.getAll('friends')
+  const allBookings = await state.get('bookings', '*')
+  const allFriends = await state.get('friends', '*')
   
   const sessionBookings = Object.values(allBookings).filter(
     (booking: any) => booking.sessionId === sessionId && booking.status === 'confirmed'

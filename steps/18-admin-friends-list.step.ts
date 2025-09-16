@@ -6,7 +6,7 @@ export const config: ApiRouteConfig = {
   name: 'AdminFriendsList',
   description: 'Get list of all friends for admin panel',
   method: 'GET',
-  path: '/api/admin/friends',
+  path: '/admin/friends',
   responseSchema: {
     200: z.object({
       friends: z.array(z.object({
@@ -26,22 +26,31 @@ export const config: ApiRouteConfig = {
 
 export const handler: Handlers['AdminFriendsList'] = async (req, { logger, state, traceId }) => {
   try {
-    // Get all friends from state
-    const friendsData = await state.getAll('friends')
-    const friends = Object.values(friendsData || {}) as any[]
+    logger.info('Starting friends list retrieval', { traceId })
+    
+    // Get friends list from state
+    const friendsData = await state.get('friends', 'list')
+    logger.info('Raw friends data from state', { 
+      friendsData: friendsData,
+      friendsDataLength: Array.isArray(friendsData) ? friendsData.length : 0,
+      traceId 
+    })
     
     // Transform for admin display
-    const friendsList = friends.map(friend => ({
-      id: friend.id,
-      name: friend.name,
-      phone: friend.phone,
-      phoneE164: friend.phoneE164,
-      active: friend.active !== false, // Default to true if not set
-      createdAt: friend.createdAt || new Date().toISOString()
-    }))
+    const friendsList = (friendsData || [])
+      .filter(friend => friend && friend.id) // Filter out invalid entries
+      .map(friend => ({
+        id: friend.id,
+        name: friend.name,
+        phone: friend.phone || friend.phoneE164, // Use phoneE164 as fallback
+        phoneE164: friend.phoneE164,
+        active: friend.active !== false, // Default to true if not set
+        createdAt: friend.createdAt || new Date().toISOString()
+      }))
 
     logger.info('Retrieved friends list for admin', { 
-      count: friendsList.length, 
+      count: friendsList.length,
+      friendsList,
       traceId 
     })
 
@@ -51,7 +60,8 @@ export const handler: Handlers['AdminFriendsList'] = async (req, { logger, state
     }
   } catch (error: any) {
     logger.error('Failed to retrieve friends list', { 
-      error: error.message, 
+      error: error.message,
+      stack: error.stack,
       traceId 
     })
     

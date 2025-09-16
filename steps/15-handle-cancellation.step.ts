@@ -30,7 +30,7 @@ export const handler: Handlers['HandleCancellation'] = async (input, { emit, log
     }
     
     // Get all bookings for this session
-    const allBookings = await state.getAll('bookings') as any
+    const allBookings = await state.get('bookings', '*') as any
     const sessionBookings = Object.values(allBookings).filter(
       (booking: any) => booking.sessionId === sessionId
     )

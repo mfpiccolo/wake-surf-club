@@ -42,7 +42,7 @@ export const handler: Handlers['ManualInviteTrigger'] = async (input, { emit, lo
     }
     
     // Get all active friends
-    const allFriends = await state.getAll('friends')
+    const allFriends = await state.get('friends', '*')
     const activeFriends = Object.values(allFriends).filter(
       (friend: any) => friend.active === true
     ) as Friend[]

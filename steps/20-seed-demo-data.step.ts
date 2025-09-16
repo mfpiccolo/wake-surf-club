@@ -7,7 +7,7 @@ export const config: ApiRouteConfig = {
   name: 'SeedDemoData',
   description: 'Seed demo data for development',
   method: 'POST',
-  path: '/api/admin/seed-demo',
+  path: '/admin/seed-demo',
   responseSchema: {
     200: z.object({
       message: z.string(),
@@ -33,6 +33,7 @@ export const handler: Handlers['SeedDemoData'] = async (req, { logger, state, em
 
     let friendsCreated = 0
     const errors: any[] = []
+    const friendsList: any[] = []
 
     // Create demo friends
     for (const friendData of demoFriends) {
@@ -49,9 +50,14 @@ export const handler: Handlers['SeedDemoData'] = async (req, { logger, state, em
           createdAt: new Date().toISOString()
         }
 
-        // Store friend
+        // Store individual friend
         await state.set('friends', friendId, friend)
         await state.set('friendsByPhone', phoneE164, { friendId })
+        
+        // Add to friends list
+        friendsList.push(friend)
+        
+        logger.info('Stored friend', { friendId, name: friend.name, phoneE164 })
         
         friendsCreated++
       } catch (error: any) {
@@ -62,6 +68,9 @@ export const handler: Handlers['SeedDemoData'] = async (req, { logger, state, em
         })
       }
     }
+
+    // Store the complete friends list for easy retrieval
+    await state.set('friends', 'list', friendsList)
 
     // Create next Tuesday session
     const nextTuesday = new Date()
@@ -80,7 +89,7 @@ export const handler: Handlers['SeedDemoData'] = async (req, { logger, state, em
       createdAt: new Date().toISOString()
     }
 
-    await state.set('sessions', sessionId, session)
+    await state.set('sessions', session.date, session)
     await state.set('nextSession', 'current', { sessionId })
 
     // Emit events

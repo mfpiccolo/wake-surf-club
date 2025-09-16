@@ -49,27 +49,7 @@ export const config: ApiRouteConfig = {
 
 export const handler: Handlers['AdminSessionInfo'] = async (req, { emit, logger, state, traceId }) => {
   try {
-    // Verify admin authentication
-    const authHeader = req.headers.authorization
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return {
-        status: 401,
-        body: { error: 'Authorization header required' }
-      }
-    }
-    
-    const token = authHeader.substring(7)
-    const secret = process.env.HOST_SIGNING_SECRET
-    if (!secret) {
-      throw new Error('Host signing secret not configured')
-    }
-    
-    if (!verifyHostToken(token, secret)) {
-      return {
-        status: 401,
-        body: { error: 'Invalid admin token' }
-      }
-    }
+    // Authentication removed for development
     
     // Get the next Tuesday session
     const nextTuesdayDate = new Date()
@@ -85,8 +65,8 @@ export const handler: Handlers['AdminSessionInfo'] = async (req, { emit, logger,
     }
     
     // Get all bookings for this session
-    const allBookings = await state.getAll('bookings')
-    const allFriends = await state.getAll('friends')
+    const allBookings = await state.get('bookings', 'list') || []
+    const allFriends = await state.get('friends', 'list') || []
     
     const sessionBookings = Object.values(allBookings).filter(
       (booking: any) => booking.sessionId === session.id

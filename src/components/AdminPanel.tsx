@@ -55,7 +55,7 @@ const AdminPanel: React.FC = () => {
     try {
       setLoading(true)
       // This would call your friends API endpoint
-      const response = await fetch('/api/admin/friends')
+      const response = await fetch('/admin/friends')
       if (response.ok) {
         const data = await response.json()
         setFriends(data.friends || [])
@@ -76,7 +76,7 @@ const AdminPanel: React.FC = () => {
 
   const loadSessionInfo = async (retryCount = 0) => {
     try {
-      const response = await fetch('/api/admin/session/next')
+      const response = await fetch('/admin/session/next')
       if (response.ok) {
         const data = await response.json()
         setSessionInfo(data)
@@ -98,7 +98,7 @@ const AdminPanel: React.FC = () => {
     if (!newUser.name || !newUser.phone) return
 
     try {
-      const response = await fetch('/api/admin/friends/import', {
+      const response = await fetch('/admin/friends/import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -120,7 +120,7 @@ const AdminPanel: React.FC = () => {
     if (!confirm('Are you sure you want to delete this user?')) return
 
     try {
-      const response = await fetch(`/api/admin/friends/${friendId}`, {
+      const response = await fetch(`/admin/friends/${friendId}`, {
         method: 'DELETE'
       })
 
@@ -134,7 +134,7 @@ const AdminPanel: React.FC = () => {
 
   const handleSendInvites = async () => {
     try {
-      const response = await fetch('/api/admin/send-invites', {
+      const response = await fetch('/admin/send-invites', {
         method: 'POST'
       })
 
@@ -149,7 +149,7 @@ const AdminPanel: React.FC = () => {
   const handleSeedDemoData = async () => {
     try {
       setLoading(true)
-      const response = await fetch('/api/admin/seed-demo', {
+      const response = await fetch('/admin/seed-demo', {
         method: 'POST'
       })
 

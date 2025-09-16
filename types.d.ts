@@ -12,6 +12,9 @@ declare module 'motia' {
   }
 
   interface Handlers {
+    'SeedDemoData': ApiRouteHandler<Record<string, unknown>, ApiResponse<200, { message: string; friendsCreated: number; sessionCreated: boolean }> | ApiResponse<500, { error: string }>, { topic: 'friends.imported'; data: { imported: number; errors: { name: string; phone: string; error: string }[] } } | { topic: 'session.created'; data: { sessionId: string; date: string; status: string } }>
+    'AdminFriendsDelete': ApiRouteHandler<Record<string, unknown>, ApiResponse<200, { message: string }> | ApiResponse<404, { error: string }> | ApiResponse<500, { error: string }>, never>
+    'AdminFriendsList': ApiRouteHandler<Record<string, unknown>, ApiResponse<200, { friends: { id: string; name: string; phone: string; phoneE164: string; active: boolean; createdAt: string }[] }> | ApiResponse<500, { error: string }>, never>
     'HandleFriendsImport': EventHandler<{ imported: number; errors: { name: string; phone: string; error: string }[] }, never>
     'HandleSessionEvents': EventHandler<{ sessionId: string; date: string; status: string }, never>
     'HandleCancellation': EventHandler<{ bookingId: string; sessionId: string; friendId: string; phoneE164: string; canceledAt: string }, { topic: 'sms.send'; data: { to: string; body: string; type: 'invite' | 'confirmation' | 'reminder' | 'promotion' | 'cancellation'; dedupeKey?: string } }>

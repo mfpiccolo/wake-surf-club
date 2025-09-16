@@ -27,7 +27,8 @@ export const config: ApiRouteConfig = {
 export const handler: Handlers['AdminFriendsList'] = async (req, { logger, state, traceId }) => {
   try {
     // Get all friends from state
-    const friends = await state.getAll('friends') as any[]
+    const friendsData = await state.getAll('friends')
+    const friends = Object.values(friendsData || {}) as any[]
     
     // Transform for admin display
     const friendsList = friends.map(friend => ({

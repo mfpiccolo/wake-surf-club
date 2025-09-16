@@ -1,5 +1,11 @@
 # Tuesday Wake Surf Club - Agent Workflow Guide
 
+## 🚨 CRITICAL: READ THIS FILE FIRST
+
+**BEFORE starting ANY work on this project, you MUST read this entire AGENTS.md file completely. This is MANDATORY and cannot be skipped.**
+
+This guide contains essential workflow patterns, project structure, and development standards that are critical for maintaining code quality and consistency.
+
 ## 🎯 How to Work on This Project
 
 This guide explains the proper workflow for agents working on the Tuesday Wake Surf Club application. Follow these steps for every task to ensure consistency and maintainability.

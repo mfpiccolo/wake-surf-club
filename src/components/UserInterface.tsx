@@ -36,7 +36,7 @@ const UserInterface: React.FC = () => {
     loadSessionInfo()
   }, [])
 
-  const loadSessionInfo = async () => {
+  const loadSessionInfo = async (retryCount = 0) => {
     try {
       setLoading(true)
       const response = await fetch('/api/session/next')
@@ -47,7 +47,14 @@ const UserInterface: React.FC = () => {
         setError('Failed to load session information')
       }
     } catch (err) {
-      setError('Failed to load session information')
+      // If backend isn't ready yet, retry after a delay
+      if (retryCount < 5) {
+        setTimeout(() => {
+          loadSessionInfo(retryCount + 1)
+        }, 2000) // Wait 2 seconds before retry
+      } else {
+        setError('Backend is not responding. Please check if the server is running.')
+      }
     } finally {
       setLoading(false)
     }

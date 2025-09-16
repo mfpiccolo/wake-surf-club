@@ -7,24 +7,53 @@ import CalendarView from './components/CalendarView'
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-gray-100">
-        <nav className="bg-white shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between h-16">
-              <div className="flex items-center">
-                <Link to="/" className="text-xl font-bold text-gray-900">
-                  Wake Surf Club
-                </Link>
-              </div>
-              <div className="flex items-center space-x-4">
-                <Link 
-                  to="/admin" 
-                  className="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
-                >
-                  Admin
-                </Link>
-              </div>
-            </div>
+      <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>
+        <nav style={{ 
+          background: 'white', 
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+          padding: '0 20px'
+        }}>
+          <div style={{ 
+            maxWidth: '1200px', 
+            margin: '0 auto', 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            height: '64px' 
+          }}>
+            <Link 
+              to="/" 
+              style={{ 
+                fontSize: '1.25rem', 
+                fontWeight: 'bold', 
+                color: '#2d3748',
+                textDecoration: 'none'
+              }}
+            >
+              Wake Surf Club
+            </Link>
+            <Link 
+              to="/admin" 
+              style={{ 
+                color: '#718096', 
+                padding: '8px 16px', 
+                borderRadius: '6px', 
+                fontSize: '0.875rem', 
+                fontWeight: '500',
+                textDecoration: 'none',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.color = '#2d3748'
+                e.target.style.backgroundColor = '#f7fafc'
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.color = '#718096'
+                e.target.style.backgroundColor = 'transparent'
+              }}
+            >
+              Admin
+            </Link>
           </div>
         </nav>
 
@@ -44,14 +73,14 @@ function App() {
 
 function BookSession() {
   return (
-    <div className="max-w-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-      <div className="bg-white rounded-lg shadow-md p-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-6">Book Your Session</h1>
-        <p className="text-gray-600 mb-8">
+    <div className="container">
+      <div className="card">
+        <h1 className="title">Book Your Session</h1>
+        <p className="subtitle">
           This page would normally be accessed via a signed link in your SMS invite.
         </p>
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-          <p className="text-yellow-800">
+        <div className="message info">
+          <p>
             <strong>Note:</strong> In a real implementation, this would be a signed link that automatically 
             identifies the friend and allows them to book with one click.
           </p>
@@ -63,14 +92,14 @@ function BookSession() {
 
 function CancelSession() {
   return (
-    <div className="max-w-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-      <div className="bg-white rounded-lg shadow-md p-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-6">Cancel Your Booking</h1>
-        <p className="text-gray-600 mb-8">
+    <div className="container">
+      <div className="card">
+        <h1 className="title">Cancel Your Booking</h1>
+        <p className="subtitle">
           This page would normally be accessed via a signed link in your confirmation SMS.
         </p>
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-          <p className="text-yellow-800">
+        <div className="message info">
+          <p>
             <strong>Note:</strong> In a real implementation, this would be a signed link that automatically 
             identifies the friend and allows them to cancel their booking.
           </p>
@@ -82,14 +111,14 @@ function CancelSession() {
 
 function NextSession() {
   return (
-    <div className="max-w-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-      <div className="bg-white rounded-lg shadow-md p-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-6">Next Session Info</h1>
-        <p className="text-gray-600 mb-8">
+    <div className="container">
+      <div className="card">
+        <h1 className="title">Next Session Info</h1>
+        <p className="subtitle">
           This would show information about the next Tuesday session.
         </p>
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <p className="text-blue-800">
+        <div className="message info">
+          <p>
             <strong>API Endpoint:</strong> This would call /api/session/next to get session details.
           </p>
         </div>

@@ -1,6 +1,6 @@
 import { ApiRouteConfig, Handlers } from 'motia'
 import { z } from 'zod'
-import { formatPhoneE164 } from '../../types/utils'
+import { normalizePhone } from '../types/utils'
 
 export const config: ApiRouteConfig = {
   type: 'api',
@@ -38,7 +38,7 @@ export const handler: Handlers['SeedDemoData'] = async (req, { logger, state, em
     for (const friendData of demoFriends) {
       try {
         const friendId = crypto.randomUUID()
-        const phoneE164 = formatPhoneE164(friendData.phone)
+        const phoneE164 = normalizePhone(friendData.phone)
         
         const friend = {
           id: friendId,

@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken'
-import { format, nextTuesday } from 'date-fns'
+import { format, nextTuesday, zonedTimeToUtc } from 'date-fns'
 import { ClaimToken } from './models'
 
 // JWT utilities

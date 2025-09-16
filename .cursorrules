@@ -1,0 +1,78 @@
+# Tuesday Wake Surf Club - Cursor Rules
+
+## 🚨 CRITICAL: MANDATORY FIRST STEP
+
+**BEFORE starting ANY work on this project, you MUST read the AGENTS.md file completely. This is MANDATORY and cannot be skipped.**
+
+The AGENTS.md file contains essential workflow patterns, project structure, and development standards that are critical for maintaining code quality and consistency.
+
+## Required Workflow
+
+1. **READ AGENTS.md FIRST** - This is mandatory and cannot be skipped
+2. Create task documentation in the `tasks/` directory
+3. Read relevant context files from `agents-context/` directory
+4. Follow established patterns and conventions
+5. Update documentation after making changes
+6. Test thoroughly with real data
+
+## Project Context
+
+This is the **Tuesday Wake Surf Club** - a complete wake surfing club management system built with **Motia** (backend) and **React** (frontend). The app automates the entire booking and communication workflow for weekly Tuesday morning surf sessions.
+
+## Key Files to Read
+
+- **AGENTS.md** - Complete workflow guide (READ FIRST)
+- **agents-context/APP_OVERVIEW.md** - Application understanding
+- **agents-context/WORKFLOW_ARCHITECTURE.md** - Backend architecture
+- **agents-context/DATA_MODELS.md** - Data structures and types
+- **agents-context/FRONTEND_COMPONENTS.md** - React components
+- **agents-context/DEVELOPMENT_GUIDE.md** - Development workflow
+- **agents-context/API_REFERENCE.md** - API documentation
+
+## Development Commands
+
+```bash
+# Install dependencies
+pnpm install
+
+# Generate JWT secret and create .env
+pnpm setup
+
+# Start both backend and frontend
+pnpm dev:full
+
+# Or start individually
+pnpm dev          # Motia backend only
+pnpm dev:frontend # React frontend only
+
+# Generate test data
+pnpm seed
+```
+
+## Important Notes
+
+- Always create task files in `tasks/` directory before starting work
+- Follow the naming convention for step files: `##-step-name.step.ts`
+- Use TypeScript with proper interfaces
+- Implement comprehensive error handling and logging
+- Test with real data using `pnpm seed`
+- Update relevant context files after making changes
+- Consider SMS integration for most features
+- Maintain mobile-first design principles
+
+## Success Checklist
+
+Before considering any task complete:
+- [ ] AGENTS.md file read completely
+- [ ] Task file created and documented
+- [ ] Context files read and understood
+- [ ] Implementation follows existing patterns
+- [ ] All relevant context files updated
+- [ ] Code tested with real data
+- [ ] SMS integration considered (if applicable)
+- [ ] Error handling implemented
+- [ ] Logging added for debugging
+- [ ] Mobile-first design maintained
+- [ ] Security best practices followed
+
+Remember: This is a production-ready system that handles real SMS communications and bookings. Always test thoroughly and follow established patterns.

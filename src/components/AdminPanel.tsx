@@ -51,7 +51,7 @@ const AdminPanel: React.FC = () => {
     loadSessionInfo()
   }, [])
 
-  const loadFriends = async () => {
+  const loadFriends = async (retryCount = 0) => {
     try {
       setLoading(true)
       // This would call your friends API endpoint
@@ -61,13 +61,20 @@ const AdminPanel: React.FC = () => {
         setFriends(data.friends || [])
       }
     } catch (err) {
-      setError('Failed to load friends')
+      // If backend isn't ready yet, retry after a delay
+      if (retryCount < 5) {
+        setTimeout(() => {
+          loadFriends(retryCount + 1)
+        }, 2000) // Wait 2 seconds before retry
+      } else {
+        setError('Backend is not responding. Please check if the server is running.')
+      }
     } finally {
       setLoading(false)
     }
   }
 
-  const loadSessionInfo = async () => {
+  const loadSessionInfo = async (retryCount = 0) => {
     try {
       const response = await fetch('/api/admin/session/next')
       if (response.ok) {
@@ -75,7 +82,14 @@ const AdminPanel: React.FC = () => {
         setSessionInfo(data)
       }
     } catch (err) {
-      setError('Failed to load session info')
+      // If backend isn't ready yet, retry after a delay
+      if (retryCount < 5) {
+        setTimeout(() => {
+          loadSessionInfo(retryCount + 1)
+        }, 2000) // Wait 2 seconds before retry
+      } else {
+        setError('Backend is not responding. Please check if the server is running.')
+      }
     }
   }
 

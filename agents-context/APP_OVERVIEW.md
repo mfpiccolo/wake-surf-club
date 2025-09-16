@@ -15,15 +15,20 @@ The Tuesday Wake Surf Club is a **complete wake surfing club management system**
 ## Key Features
 
 ### 🏄‍♂️ User Experience
+- **Calendar-Based Interface**: Visual calendar for session browsing and booking
+- **Modal Interactions**: Detailed session information in modal dialogs
 - **Mobile-First Design**: Optimized for phone booking
 - **Signed Links**: Secure, token-based authentication
 - **Real-time Status**: Live availability and roster updates
 - **Error Handling**: Clear feedback for all scenarios
 
 ### 🔧 Admin Features
+- **Calendar Management**: Visual session management with calendar interface
+- **Session Creation**: Create sessions by clicking on calendar dates
+- **Session Editing**: Edit session details through modal dialogs
+- **Booking Management**: Cancel bookings directly from calendar
 - **Friend Management**: Import friends with name and phone number
 - **Manual Invite Triggers**: Send invites on-demand
-- **Session Overview**: View bookings, roster, and availability
 - **Real-time Updates**: Live roster and booking status
 
 ### 📱 SMS Integration
@@ -126,9 +131,10 @@ pnpm dev:full        # Start both backend and frontend
 
 ### Frontend Components (`src/`)
 - `App.tsx`: Main app with routing
-- `components/UserInterface.tsx`: Public booking interface
-- `components/AdminPanel.tsx`: Admin management interface
-- `components/CalendarView.tsx`: Calendar visualization
+- `components/UserInterface.tsx`: Public booking interface with calendar
+- `components/AdminPanel.tsx`: Admin management interface with calendar
+- `components/EnhancedCalendar.tsx`: Advanced calendar with modal support
+- `components/CalendarView.tsx`: Legacy calendar visualization
 
 ### Types & Models (`types/`)
 - `models.ts`: Zod schemas and TypeScript types

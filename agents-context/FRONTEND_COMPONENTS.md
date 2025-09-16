@@ -30,21 +30,23 @@ The frontend is built with **React 18** and **TypeScript**, using **Vite** for f
 
 ### UserInterface.tsx - Public Booking Interface
 
-**Purpose:** Main interface for friends to view and book sessions
+**Purpose:** Main interface for friends to view and book sessions using a calendar-based approach
 
 **Key Features:**
-- **Session Display**: Shows next Tuesday session details
+- **Calendar View**: Visual calendar showing available sessions
+- **Session Modals**: Detailed session information in modal dialogs
+- **One-Click Booking**: Book sessions directly from calendar
 - **Real-time Status**: Live availability and booking count
-- **Booking Button**: One-click booking with loading states
-- **Roster Display**: Shows current confirmed attendees
+- **Mobile-First Design**: Optimized for phone interactions
 - **Error Handling**: Clear feedback for all scenarios
 
 **State Management:**
 ```typescript
-const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null)
+const [sessions, setSessions] = useState<SessionInfo[]>([])
 const [loading, setLoading] = useState(false)
 const [error, setError] = useState<string | null>(null)
 const [bookingStatus, setBookingStatus] = useState<'idle' | 'booking' | 'success' | 'error'>('idle')
+const [bookingMessage, setBookingMessage] = useState('')
 ```
 
 **API Integration:**
@@ -52,28 +54,32 @@ const [bookingStatus, setBookingStatus] = useState<'idle' | 'booking' | 'success
 - `POST /api/book` - Submit booking request
 
 **UI Elements:**
-- **Header**: Club branding and session date
-- **Session Card**: Date, time, capacity, location
-- **Booking Status**: Available/Full/Past indicators
-- **Current Bookings**: List of confirmed attendees
+- **Header**: Club branding and navigation
+- **Calendar View**: Monthly calendar with session indicators
+- **Session Modal**: Detailed session information and booking
+- **Status Indicators**: Color-coded availability (green/yellow/red)
+- **Booking Interface**: One-click booking with confirmation
 - **What to Expect**: Information about the session
 
 ### AdminPanel.tsx - Admin Management Interface
 
-**Purpose:** Administrative interface for managing friends and sessions
+**Purpose:** Administrative interface for managing friends and sessions with calendar-based session management
 
 **Key Features:**
 - **Tabbed Interface**: Users, Sessions, Settings
+- **Calendar Management**: Visual session management with modals
 - **Friend Management**: Add, edit, delete friends
-- **Session Overview**: View bookings and roster
+- **Session Creation**: Create sessions by clicking on calendar dates
+- **Session Editing**: Edit session details through modals
+- **Booking Management**: Cancel bookings directly from calendar
 - **Manual Triggers**: Send invites on-demand
 - **Demo Data**: Seed test data for development
 
 **State Management:**
 ```typescript
-const [activeTab, setActiveTab] = useState<'users' | 'sessions' | 'settings'>('users')
+const [activeTab, setActiveTab] = useState<'users' | 'sessions' | 'settings'>('sessions')
 const [friends, setFriends] = useState<Friend[]>([])
-const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null)
+const [sessions, setSessions] = useState<SessionInfo[]>([])
 const [showAddUser, setShowAddUser] = useState(false)
 ```
 
@@ -87,14 +93,47 @@ const [showAddUser, setShowAddUser] = useState(false)
 
 **UI Elements:**
 - **Navigation Tabs**: Users, Sessions, Settings
+- **Calendar View**: Monthly calendar with session management
+- **Session Modals**: Detailed session information and management
 - **Friends Table**: Name, phone, status, actions
 - **Add Friend Modal**: Form for adding new friends
-- **Session Details**: Date, time, capacity, bookings
+- **Quick Stats**: Session and booking statistics
 - **Action Buttons**: Send invites, seed data
 
-### CalendarView.tsx - Calendar Visualization
+### EnhancedCalendar.tsx - Advanced Calendar Interface
 
-**Purpose:** Visual calendar interface for viewing sessions
+**Purpose:** Comprehensive calendar interface with modal support for both public and admin use
+
+**Key Features:**
+- **Dual Mode Support**: Public booking mode and admin management mode
+- **Monthly View**: Calendar grid with session indicators
+- **Session Modals**: Detailed session information and management
+- **Session Creation**: Admin can create sessions by clicking on Tuesday dates
+- **Session Management**: Edit and delete sessions through modals
+- **Booking Management**: Book sessions (public) or cancel bookings (admin)
+- **Status Indicators**: Color-coded availability (green/yellow/red)
+- **Navigation**: Previous/next month, today button
+- **Legend**: Status color explanations
+- **Mobile Responsive**: Optimized for all screen sizes
+
+**Props Interface:**
+```typescript
+interface EnhancedCalendarProps {
+  sessions: SessionInfo[]
+  mode: 'public' | 'admin'
+  onSessionSelect?: (session: Session) => void
+  onSessionCreate?: (date: string) => void
+  onSessionEdit?: (session: Session) => void
+  onSessionDelete?: (sessionId: string) => void
+  onBookingCreate?: (sessionId: string) => void
+  onBookingCancel?: (bookingId: string) => void
+  loading?: boolean
+}
+```
+
+### CalendarView.tsx - Legacy Calendar Visualization
+
+**Purpose:** Original visual calendar interface for viewing sessions (legacy component)
 
 **Key Features:**
 - **Monthly View**: Calendar grid with session indicators

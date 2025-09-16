@@ -173,6 +173,14 @@
       "steps/01-send-sms.step.ts": {
         "x": 1155,
         "y": 344
+      },
+      "steps/21-admin-create-session.step.ts": {
+        "x": 17,
+        "y": 1688
+      },
+      "steps/22-admin-sessions-list.step.ts": {
+        "x": 0,
+        "y": 0
       }
     }
   }

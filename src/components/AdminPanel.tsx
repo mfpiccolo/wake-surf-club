@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Users, Calendar, Settings, Plus, Edit, Trash2, Send, Download } from 'lucide-react'
 import { format, parseISO, addDays } from 'date-fns'
+import EnhancedCalendar from './EnhancedCalendar'
 
 interface Friend {
   id: string
@@ -17,15 +18,16 @@ interface Session {
   startTime: string
   endTime: string
   capacity: number
-  status: string
+  status: 'draft' | 'published' | 'closed'
   location?: string
+  createdAt: string
 }
 
 interface Booking {
   id: string
   friendName: string
   phoneMasked: string
-  status: 'confirmed' | 'waitlisted'
+  status: 'confirmed' | 'canceled' | 'waitlisted'
   createdAt: string
 }
 
@@ -35,11 +37,12 @@ interface SessionInfo {
 }
 
 const AdminPanel: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'users' | 'sessions' | 'settings'>('users')
+  const [activeTab, setActiveTab] = useState<'users' | 'sessions' | 'settings'>('sessions')
   const [friends, setFriends] = useState<Friend[]>([])
-  const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null)
+  const [sessions, setSessions] = useState<SessionInfo[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
   
   // User management state
   const [showAddUser, setShowAddUser] = useState(false)
@@ -48,7 +51,7 @@ const AdminPanel: React.FC = () => {
 
   useEffect(() => {
     loadFriends()
-    loadSessionInfo()
+    loadSessions()
   }, [])
 
   const loadFriends = async (retryCount = 0) => {
@@ -74,22 +77,28 @@ const AdminPanel: React.FC = () => {
     }
   }
 
-  const loadSessionInfo = async (retryCount = 0) => {
+  const loadSessions = async (retryCount = 0) => {
     try {
-      const response = await fetch('/admin/session/next')
+      setLoading(true)
+      const response = await fetch('/admin/sessions')
       if (response.ok) {
         const data = await response.json()
-        setSessionInfo(data)
+        // New API returns array of sessions
+        setSessions(data.sessions || [])
+      } else {
+        setError('Failed to load sessions')
       }
     } catch (err) {
       // If backend isn't ready yet, retry after a delay
       if (retryCount < 5) {
         setTimeout(() => {
-          loadSessionInfo(retryCount + 1)
+          loadSessions(retryCount + 1)
         }, 2000) // Wait 2 seconds before retry
       } else {
         setError('Backend is not responding. Please check if the server is running.')
       }
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -157,7 +166,7 @@ const AdminPanel: React.FC = () => {
         const data = await response.json()
         alert(`Demo data seeded! Created ${data.friendsCreated} friends and session.`)
         loadFriends()
-        loadSessionInfo()
+        loadSessions()
       } else {
         setError('Failed to seed demo data')
       }
@@ -165,6 +174,75 @@ const AdminPanel: React.FC = () => {
       setError('Failed to seed demo data')
     } finally {
       setLoading(false)
+    }
+  }
+
+  // Calendar handlers
+  const handleSessionCreate = async (date: string) => {
+    try {
+      setLoading(true)
+      setError(null)
+      setSuccess(null)
+
+      const response = await fetch('/admin/session/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          date,
+          startTime: '07:00',
+          endTime: '09:00',
+          capacity: 3,
+          status: 'published'
+        })
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        console.log('Session created:', data)
+        setSuccess(`Session created successfully for ${date}!`)
+        // Clear success message after 3 seconds
+        setTimeout(() => setSuccess(null), 3000)
+        // Refresh the sessions list
+        await loadSessions()
+      } else {
+        const errorData = await response.json()
+        setError(errorData.error || 'Failed to create session')
+      }
+    } catch (err) {
+      setError('Failed to create session')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleSessionEdit = async (session: Session) => {
+    try {
+      // This would open an edit modal or navigate to edit page
+      alert(`Editing session for ${session.date}. This would integrate with your session edit API.`)
+    } catch (err) {
+      setError('Failed to edit session')
+    }
+  }
+
+  const handleSessionDelete = async (sessionId: string) => {
+    try {
+      // This would call an API to delete the session
+      alert(`Deleting session ${sessionId}. This would integrate with your session deletion API.`)
+      loadSessions()
+    } catch (err) {
+      setError('Failed to delete session')
+    }
+  }
+
+  const handleBookingCancel = async (bookingId: string) => {
+    try {
+      // This would call an API to cancel the booking
+      alert(`Canceling booking ${bookingId}. This would integrate with your booking cancellation API.`)
+      loadSessions()
+    } catch (err) {
+      setError('Failed to cancel booking')
     }
   }
 
@@ -186,22 +264,6 @@ const AdminPanel: React.FC = () => {
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Wake Surf Club Admin</h1>
               <p className="text-gray-600">Manage your Tuesday morning sessions</p>
-            </div>
-            <div className="flex space-x-4">
-              <button
-                onClick={handleSendInvites}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center space-x-2"
-              >
-                <Send className="w-4 h-4" />
-                <span>Send Invites</span>
-              </button>
-              <button
-                onClick={handleSeedDemoData}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 flex items-center space-x-2"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Seed Demo Data</span>
-              </button>
             </div>
           </div>
         </div>
@@ -236,8 +298,25 @@ const AdminPanel: React.FC = () => {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
-            {error}
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6 flex justify-between items-center">
+            <span>{error}</span>
+            <button 
+              onClick={() => setError(null)}
+              className="text-red-500 hover:text-red-700 ml-4"
+            >
+              ×
+            </button>
+          </div>
+        )}
+        {success && (
+          <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded mb-6 flex justify-between items-center">
+            <span>{success}</span>
+            <button 
+              onClick={() => setSuccess(null)}
+              className="text-green-500 hover:text-green-700 ml-4"
+            >
+              ×
+            </button>
           </div>
         )}
 
@@ -376,71 +455,56 @@ const AdminPanel: React.FC = () => {
         {/* Sessions Tab */}
         {activeTab === 'sessions' && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900">Next Session</h2>
-            
-            {sessionInfo ? (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Session Details */}
-                <div className="bg-white shadow rounded-lg p-6">
-                  <h3 className="text-lg font-semibold mb-4">Session Details</h3>
-                  <div className="space-y-3">
-                    <div>
-                      <span className="font-medium text-gray-700">Date:</span>
-                      <span className="ml-2 text-gray-900">
-                        {format(parseISO(sessionInfo.session.date), 'EEEE, MMMM d, yyyy')}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="font-medium text-gray-700">Time:</span>
-                      <span className="ml-2 text-gray-900">
-                        {sessionInfo.session.startTime} - {sessionInfo.session.endTime}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="font-medium text-gray-700">Capacity:</span>
-                      <span className="ml-2 text-gray-900">{sessionInfo.session.capacity}</span>
-                    </div>
-                    <div>
-                      <span className="font-medium text-gray-700">Status:</span>
-                      <span className={`ml-2 px-2 py-1 text-xs font-semibold rounded-full ${
-                        sessionInfo.session.status === 'active' 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-yellow-100 text-yellow-800'
-                      }`}>
-                        {sessionInfo.session.status}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bookings */}
-                <div className="bg-white shadow rounded-lg p-6">
-                  <h3 className="text-lg font-semibold mb-4">Bookings ({sessionInfo.bookings.length})</h3>
-                  <div className="space-y-3">
-                    {sessionInfo.bookings.map((booking) => (
-                      <div key={booking.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div>
-                          <div className="font-medium text-gray-900">{booking.friendName}</div>
-                          <div className="text-sm text-gray-500">{booking.phoneMasked}</div>
-                        </div>
-                        <span className={`px-2 py-1 text-xs font-semibold rounded-full ${
-                          booking.status === 'confirmed' 
-                            ? 'bg-green-100 text-green-800' 
-                            : 'bg-yellow-100 text-yellow-800'
-                        }`}>
-                          {booking.status}
-                        </span>
-                      </div>
-                    ))}
-                    {sessionInfo.bookings.length === 0 && (
-                      <p className="text-gray-500 text-center py-4">No bookings yet</p>
-                    )}
-                  </div>
-                </div>
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold text-gray-900">Session Management</h2>
+              <div className="flex space-x-4">
+                <button
+                  onClick={handleSendInvites}
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center space-x-2"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>Send Invites</span>
+                </button>
+                <button
+                  onClick={handleSeedDemoData}
+                  className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 flex items-center space-x-2"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Seed Demo Data</span>
+                </button>
               </div>
-            ) : (
-              <div className="bg-white shadow rounded-lg p-6">
-                <p className="text-gray-500">No upcoming session found</p>
+            </div>
+            
+            {/* Calendar */}
+            <EnhancedCalendar
+              sessions={sessions}
+              mode="admin"
+              onSessionCreate={handleSessionCreate}
+              onSessionEdit={handleSessionEdit}
+              onSessionDelete={handleSessionDelete}
+              onBookingCancel={handleBookingCancel}
+              loading={loading}
+            />
+
+            {/* Quick Stats */}
+            {sessions.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-white shadow rounded-lg p-6">
+                  <h3 className="text-lg font-semibold mb-2">Total Sessions</h3>
+                  <p className="text-3xl font-bold text-blue-600">{sessions.length}</p>
+                </div>
+                <div className="bg-white shadow rounded-lg p-6">
+                  <h3 className="text-lg font-semibold mb-2">Total Bookings</h3>
+                  <p className="text-3xl font-bold text-green-600">
+                    {sessions.reduce((total, session) => total + session.bookings.length, 0)}
+                  </p>
+                </div>
+                <div className="bg-white shadow rounded-lg p-6">
+                  <h3 className="text-lg font-semibold mb-2">Active Friends</h3>
+                  <p className="text-3xl font-bold text-purple-600">
+                    {friends.filter(f => f.active).length}
+                  </p>
+                </div>
               </div>
             )}
           </div>
@@ -450,6 +514,8 @@ const AdminPanel: React.FC = () => {
         {activeTab === 'settings' && (
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-gray-900">Settings</h2>
+            
+            {/* Session Configuration */}
             <div className="bg-white shadow rounded-lg p-6">
               <h3 className="text-lg font-semibold mb-4">Session Configuration</h3>
               <div className="space-y-4">

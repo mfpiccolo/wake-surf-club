@@ -86,13 +86,13 @@
     "id": "wake-surf-club",
     "config": {
       "steps/17-handle-friends-import.step.ts": {
-        "x": -331,
-        "y": 335,
+        "x": -301,
+        "y": 331,
         "targetHandlePosition": "top"
       },
       "steps/16-handle-session-events.step.ts": {
-        "x": 1542,
-        "y": 337,
+        "x": 1104,
+        "y": 841,
         "targetHandlePosition": "top"
       },
       "steps/15-handle-cancellation.step.ts": {
@@ -101,28 +101,28 @@
       },
       "steps/14-calendar-download.step.ts": {
         "x": -648,
-        "y": 785
+        "y": 731
       },
       "steps/13-public-session-info.step.ts": {
-        "x": -651,
-        "y": 535
+        "x": -657,
+        "y": 487
       },
       "steps/12-manual-invite-trigger.step.ts": {
         "x": 321,
         "y": 344
       },
       "steps/11-admin-send-invites.step.ts": {
-        "x": 21,
-        "y": 104,
+        "x": 53,
+        "y": 108,
         "sourceHandlePosition": "bottom"
       },
       "steps/10-admin-session-info.step.ts": {
-        "x": -669,
-        "y": 102
+        "x": -639,
+        "y": 106
       },
       "steps/09-admin-friends-import.step.ts": {
-        "x": -297,
-        "y": 105,
+        "x": -267,
+        "y": 109,
         "sourceHandlePosition": "bottom"
       },
       "steps/08-booking-confirmation.step.ts": {
@@ -140,22 +140,22 @@
         "sourceHandlePosition": "bottom"
       },
       "steps/05-cancel-from-link.step.ts": {
-        "x": -230,
-        "y": 783
+        "x": -274,
+        "y": 706
       },
       "steps/04-book-from-link.step.ts": {
-        "x": -225,
-        "y": 531
+        "x": -265,
+        "y": 485
       },
       "steps/03-seed-next-session.step.ts": {
-        "x": 1543,
-        "y": 44,
+        "x": 1103,
+        "y": 508,
         "sourceHandlePosition": "bottom"
       },
       "steps/02-generate-ics.step.ts": {
-        "x": 1131,
-        "y": 515,
-        "targetHandlePosition": "left"
+        "x": 629,
+        "y": 852,
+        "targetHandlePosition": "top"
       },
       "steps/01-send-sms.step.ts": {
         "x": 1127,

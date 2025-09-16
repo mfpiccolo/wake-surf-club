@@ -51,8 +51,8 @@ export const handler = async (req: any, { emit, logger, state, traceId }: any) =
     }
     
     // Get all confirmed bookings for this session
-    const allBookings = await state.get('bookings', '*')
-    const allFriends = await state.get('friends', '*')
+    const allBookings = await state.get('bookings', 'list') || []
+    const allFriends = await state.get('friends', 'list') || []
     
     const confirmedBookings = Object.values(allBookings).filter(
       (booking: any) => booking.sessionId === session.id && booking.status === 'confirmed'

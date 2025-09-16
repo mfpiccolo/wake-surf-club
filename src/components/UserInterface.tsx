@@ -22,7 +22,11 @@ interface Booking {
 
 interface SessionInfo {
   session: Session
-  bookings: Booking[]
+  roster: Booking[]
+  stats: {
+    confirmed: number
+    available: number
+  }
 }
 
 const UserInterface: React.FC = () => {
@@ -95,7 +99,7 @@ const UserInterface: React.FC = () => {
     }
   }
 
-  const isSessionFull = sessionInfo && sessionInfo.bookings.length >= sessionInfo.session.capacity
+  const isSessionFull = sessionInfo && sessionInfo.roster.length >= sessionInfo.session.capacity
   const isSessionPast = sessionInfo && isBefore(parseISO(sessionInfo.session.date), new Date())
   const canBook = sessionInfo && !isSessionFull && !isSessionPast && sessionInfo.session.status === 'active'
 
@@ -183,7 +187,7 @@ const UserInterface: React.FC = () => {
                 <div className="flex items-center space-x-2">
                   <Users className="w-5 h-5" />
                   <span>
-                    {sessionInfo.bookings.length} / {sessionInfo.session.capacity} spots filled
+                    {sessionInfo.roster.length} / {sessionInfo.session.capacity} spots filled
                   </span>
                 </div>
               </div>
@@ -243,8 +247,8 @@ const UserInterface: React.FC = () => {
                   
                   <div className="text-sm text-gray-600">
                     <p>Capacity: {sessionInfo.session.capacity} people</p>
-                    <p>Booked: {sessionInfo.bookings.length} people</p>
-                    <p>Available: {Math.max(0, sessionInfo.session.capacity - sessionInfo.bookings.length)} spots</p>
+                    <p>Booked: {sessionInfo.roster.length} people</p>
+                    <p>Available: {Math.max(0, sessionInfo.session.capacity - sessionInfo.roster.length)} spots</p>
                   </div>
                 </div>
 
@@ -282,13 +286,13 @@ const UserInterface: React.FC = () => {
             </div>
 
             {/* Current Bookings */}
-            {sessionInfo.bookings.length > 0 && (
+            {sessionInfo.roster.length > 0 && (
               <div className="border-t pt-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                  Current Bookings ({sessionInfo.bookings.length})
+                  Current Bookings ({sessionInfo.roster.length})
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {sessionInfo.bookings.map((booking) => (
+                  {sessionInfo.roster.map((booking) => (
                     <div key={booking.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                       <div>
                         <p className="font-medium text-gray-900">{booking.friendName}</p>

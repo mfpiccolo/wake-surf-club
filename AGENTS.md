@@ -1,397 +1,495 @@
-# AGENTS.md
+# Tuesday Wake Surf Club - Agent Workflow Guide
 
-## Project Overview
+## 🎯 How to Work on This Project
 
-This is a Motia backend application - a unified framework for building **ANY type of production-ready backend**. Whether you're creating e-commerce platforms, social networks, fintech applications, IoT systems, healthcare platforms, gaming backends, or any other custom application - Motia provides the flexible foundation you need.
+This guide explains the proper workflow for agents working on the Tuesday Wake Surf Club application. Follow these steps for every task to ensure consistency and maintainability.
 
-**Unlimited Application Possibilities:**
-- 🛍️ E-commerce: product catalogs, payments, inventory, order processing
-- 📱 Social platforms: user feeds, real-time chat, notifications, content moderation
-- 💰 Fintech: transaction processing, account management, compliance workflows  
-- 🏥 Healthcare: patient records, appointment scheduling, medical data processing
-- 🎮 Gaming: player management, leaderboards, real-time multiplayer features
-- 🏢 Enterprise: CRM systems, workflow automation, reporting dashboards
-- **...and literally any other type of backend your business needs**
+## 📋 Required Workflow
 
-**Unified Multi-Language Architecture:**
-Motia seamlessly combines JavaScript, TypeScript, Python, and Ruby in a single event-driven system with APIs, background jobs, real-time streaming, AI agents, and complex workflows - all following proven architectural patterns.
+### 1. Create Task Documentation
+**ALWAYS start by creating a task file:**
 
-**Key Concepts:**
-- **Steps**: Core building blocks (API, Event, Cron, Stream, NOOP)
-- **Flows**: Logical groupings of related steps
-- **Topics**: Event channels for step communication
-- **State**: Persistent data management scoped by traceId
-- **Streams**: Real-time data channels for live features
-
-## Setup Commands
-
-- Install dependencies: `pnpm install`
-- Setup Python environment: `pnpm python-setup`
-- Start development server: `pnpm dev`
-- Start with workbench UI: `pnpm dev:workbench`  
-- Run tests: `pnpm test`
-- Build project: `pnpm build`
-
-## Architecture & Code Style
-
-### File Structure
-```
-steps/                     # All workflow logic goes here
-├── auth/                  # Authentication workflows
-├── users/                 # User management
-├── api/                   # API endpoints
-├── events/                # Event processing
-├── cron/                  # Scheduled tasks
-├── streams/               # Real-time data streams
-└── integrations/          # External service integrations
-
-types/                     # Shared TypeScript types
-config.yml                 # Motia configuration
+```bash
+# Create a new task file
+touch tasks/TASK_NAME.md
 ```
 
-### Step Naming Conventions
-- Use kebab-case for filenames: `resource-processing.step.ts`, `data_processor_step.py`
-- Include `.step` before language extension (TypeScript/JavaScript) or `_step` for Python
-- Match handler names to config names
-- Use descriptive, action-oriented names
+**Task file template:**
+```markdown
+# Task: [Brief Description]
 
-### Code Style Guidelines
-- **JavaScript**: Use modern ES6+ features, async/await, proper error handling
-- **TypeScript**: Use strict mode, prefer functional patterns, leverage type safety
-- **Python**: Follow PEP 8, use async/await for handlers, type hints recommended
-- **Ruby**: Follow Ruby style guide, use snake_case, leverage Ruby idioms
-- **Imports**: Group external, internal, relative imports consistently
-- **Error Handling**: Always use try/catch with proper logging and context
-- **Logging**: Use structured logging with traceId context for traceability
+## Objective
+[What needs to be accomplished]
 
-## Step Development Patterns
+## Context
+[Why this task is needed, related issues, etc.]
 
-### API Steps (JavaScript)
-```javascript
-const config = {
-  type: 'api',
-  name: 'CreateResource',
-  method: 'POST',
-  path: '/resources',
-  bodySchema: {
-    type: 'object',
-    properties: {
-      title: { type: 'string', minLength: 1 },
-      category: { type: 'string', minLength: 1 }
-    },
-    required: ['title', 'category']
-  },
-  emits: ['resource.created'],
-  flows: ['resource-management']
-}
+## Requirements
+- [ ] Requirement 1
+- [ ] Requirement 2
+- [ ] Requirement 3
 
-const handler = async (req, { emit, state, logger, traceId }) => {
-  // Always validate inputs
-  // Use structured logging with context
-  // Handle errors gracefully
-  // Return proper HTTP responses
-  try {
-    const { title, category } = req.body
-    const resourceId = crypto.randomUUID()
-    
-    await state.set(traceId, 'resource', { id: resourceId, title, category })
-    await emit({ topic: 'resource.created', data: { id: resourceId, title, category } })
-    
-    logger.info('Resource created', { resourceId, title, category, traceId })
-    return { status: 201, body: { id: resourceId, message: 'Resource created' } }
-  } catch (error) {
-    logger.error('Resource creation failed', { error: error.message, traceId })
-    return { status: 500, body: { error: 'Creation failed' } }
-  }
-}
+## Implementation Plan
+1. Step 1
+2. Step 2
+3. Step 3
 
-module.exports = { config, handler }
+## Files to Modify
+- `path/to/file1.ts`
+- `path/to/file2.tsx`
+
+## Testing Plan
+- [ ] Test scenario 1
+- [ ] Test scenario 2
+
+## Notes
+[Any additional context or considerations]
 ```
 
-### API Steps (TypeScript)
+### 2. Read Context Files First
+**BEFORE making any changes, read these files:**
+
+1. **[APP_OVERVIEW.md](agents-context/APP_OVERVIEW.md)** - Complete application understanding
+2. **[WORKFLOW_ARCHITECTURE.md](agents-context/WORKFLOW_ARCHITECTURE.md)** - Backend architecture and event flow
+3. **[DATA_MODELS.md](agents-context/DATA_MODELS.md)** - Data structures, types, and validation
+4. **[FRONTEND_COMPONENTS.md](agents-context/FRONTEND_COMPONENTS.md)** - React components and UI patterns
+5. **[DEVELOPMENT_GUIDE.md](agents-context/DEVELOPMENT_GUIDE.md)** - Development workflow and common tasks
+6. **[API_REFERENCE.md](agents-context/API_REFERENCE.md)** - Complete API documentation
+
+### 3. Update Context Documentation
+**AFTER making changes, update relevant context files:**
+
+- **Backend changes** → Update `WORKFLOW_ARCHITECTURE.md` and `DATA_MODELS.md`
+- **Frontend changes** → Update `FRONTEND_COMPONENTS.md`
+- **API changes** → Update `API_REFERENCE.md`
+- **New features** → Update `APP_OVERVIEW.md` and `DEVELOPMENT_GUIDE.md`
+
+### 4. Follow Project Patterns
+**Use existing patterns and conventions:**
+
+- **Step files**: Follow naming convention `##-step-name.step.ts`
+- **Components**: Use TypeScript with proper interfaces
+- **State management**: Use hierarchical keys and proper cleanup
+- **Error handling**: Include comprehensive logging and user feedback
+- **Testing**: Test with real data using `pnpm seed`
+
+## 🏄‍♂️ Project Overview
+
+This is the **Tuesday Wake Surf Club** - a complete wake surfing club management system built with **Motia** (backend) and **React** (frontend). The app automates the entire booking and communication workflow for weekly Tuesday morning surf sessions.
+
+## 🚀 Quick Start Commands
+
+```bash
+# Install dependencies
+pnpm install
+
+# Generate JWT secret and create .env
+pnpm setup
+
+# Start both backend and frontend
+pnpm dev:full
+
+# Or start individually
+pnpm dev          # Motia backend only
+pnpm dev:frontend # React frontend only
+```
+
+## 🏗️ Project Structure
+
+```
+wake-surf-club/
+├── agents-context/           # 📚 Agent context files (READ THESE FIRST!)
+│   ├── APP_OVERVIEW.md
+│   ├── WORKFLOW_ARCHITECTURE.md
+│   ├── DATA_MODELS.md
+│   ├── FRONTEND_COMPONENTS.md
+│   ├── DEVELOPMENT_GUIDE.md
+│   └── API_REFERENCE.md
+├── steps/                    # Motia workflow steps
+│   ├── 01-send-sms.step.ts           # SMS integration
+│   ├── 02-generate-ics.step.ts       # Calendar invites
+│   ├── 03-seed-next-session.step.ts  # Session creation
+│   ├── 04-book-from-link.step.ts     # Booking API
+│   ├── 05-cancel-from-link.step.ts   # Cancellation API
+│   ├── 06-send-invite-blast.step.ts  # Monday invites
+│   ├── 07-send-morning-reminder.step.ts # Tuesday reminders
+│   ├── 08-booking-confirmation.step.ts # Confirmation flow
+│   ├── 09-admin-friends-import.step.ts # Admin friend management
+│   ├── 10-admin-session-info.step.ts # Admin session view
+│   ├── 11-admin-send-invites.step.ts # Manual invite trigger
+│   ├── 12-manual-invite-trigger.step.ts # Manual invite handler
+│   ├── 13-public-session-info.step.ts # Public session API
+│   ├── 14-calendar-download.step.ts  # Calendar download
+│   ├── 15-handle-cancellation.step.ts # Cancellation handling
+│   ├── 16-handle-session-events.step.ts # Session event handling
+│   ├── 17-handle-friends-import.step.ts # Friends import handling
+│   ├── 18-admin-friends-list.step.ts # Admin friends list
+│   ├── 19-admin-friends-delete.step.ts # Admin friends delete
+│   └── 20-seed-demo-data.step.ts # Demo data seeding
+├── src/                      # React frontend
+│   ├── App.tsx              # Main app component
+│   ├── main.tsx             # React entry point
+│   ├── index.css            # Global styles
+│   └── components/          # React components
+│       ├── UserInterface.tsx # Public booking interface
+│       ├── AdminPanel.tsx   # Admin management interface
+│       └── CalendarView.tsx # Calendar visualization
+├── types/                    # TypeScript definitions
+│   ├── models.ts            # Data models and schemas
+│   └── utils.ts             # Utility functions
+├── scripts/                  # Setup and utility scripts
+│   ├── setup.js             # Environment setup
+│   └── seed-test-data.js    # Test data generation
+└── package.json             # Dependencies and scripts
+```
+
+## 🔄 Weekly Workflow
+
+### Automated Schedule
+1. **Friday 12:00pm**: `SeedNextTuesdaySession` creates next week's session
+2. **Monday 3:00pm**: `SendInviteBlast` texts all active friends with booking links
+3. **Tuesday 5:30am**: `SendMorningReminder` texts confirmed attendees with roster and location
+
+### Booking Flow
+1. Friend receives SMS with signed booking link
+2. Taps link → lands on `/book?token=...` page
+3. Clicks "Book My Spot" → `BookFromSignedLink` step processes
+4. If successful → confirmation SMS + calendar invite
+5. If full → "Session Full" message
+
+## 🛠️ Development Patterns
+
+### Adding New Features
+1. **Read Context Files**: Start with `agents-context/` files
+2. **Create Step**: Add new step file in `steps/` directory
+3. **Define Events**: Set up event subscriptions and emissions
+4. **Update Types**: Add TypeScript types in `types/`
+5. **Add Frontend**: Create React components in `src/`
+6. **Test**: Use Motia Workbench and test data
+
+### Common Step Patterns
+
+#### API Step (TypeScript)
 ```typescript
-import { ApiRouteConfig, Handlers } from 'motia'
-import { z } from 'zod'
-
 export const config: ApiRouteConfig = {
   type: 'api',
-  name: 'CreateResource',
+  name: 'StepName',
   method: 'POST',
-  path: '/resources',
-  bodySchema: z.object({
-    title: z.string().min(1),
-    category: z.string().min(1)
-  }),
-  responseSchema: { 201: z.object({ id: z.string(), message: z.string() }) },
-  emits: ['resource.created'],
-  flows: ['resource-management']
-}
-
-export const handler: Handlers['CreateResource'] = async (req, { emit, state, logger, traceId }) => {
-  // Always validate inputs
-  // Use structured logging with context
-  // Handle errors gracefully
-  // Return proper HTTP responses
-  try {
-    const { title, category } = req.body
-    const resourceId = crypto.randomUUID()
-    
-    await state.set(traceId, 'resource', { id: resourceId, title, category })
-    await emit({ topic: 'resource.created', data: { id: resourceId, title, category } })
-    
-    logger.info('Resource created', { resourceId, title, category, traceId })
-    return { status: 201, body: { id: resourceId, message: 'Resource created' } }
-  } catch (error) {
-    logger.error('Resource creation failed', { error: error.message, traceId })
-    return { status: 500, body: { error: 'Creation failed' } }
-  }
+  path: '/api/endpoint',
+  bodySchema: z.object({...}),
+  responseSchema: { 200: z.object({...}) },
+  emits: ['event.topic'],
+  flows: ['wake-surf-club']
 }
 ```
 
-### Event Steps (Python)
-```python
-# resource_processor_step.py
-config = {
-    "type": "event",
-    "name": "ProcessResourceData",
-    "subscribes": ["resource.created"],
-    "emits": ["resource.processed"],
-    "flows": ["resource-management"]
-}
-
-async def handler(input_data, ctx):
-    # Use ctx.logger for logging
-    # Access state via ctx.state  
-    # Emit events via ctx.emit
-    # Handle exceptions properly
-    try:
-        resource_id = input_data.get('id')
-        title = input_data.get('title')
-        category = input_data.get('category')
-        
-        # Process the resource data
-        processed_data = {
-            'id': resource_id,
-            'title': title.upper(),
-            'category': category,
-            'processed_at': ctx.utils.dates.now().isoformat(),
-            'status': 'processed'
-        }
-        
-        await ctx.state.set(ctx.trace_id, f'processed_resource_{resource_id}', processed_data)
-        await ctx.emit({
-            'topic': 'resource.processed',
-            'data': processed_data
-        })
-        
-        ctx.logger.info('Resource processed successfully', {'resource_id': resource_id, 'trace_id': ctx.trace_id})
-    except Exception as error:
-        ctx.logger.error('Resource processing failed', {'error': str(error), 'trace_id': ctx.trace_id})
-```
-
-### Stream Configuration
+#### Event Step (TypeScript)
 ```typescript
-export const config: StreamConfig = {
-  name: 'resource-updates',
-  schema: resourceUpdateSchema,
-  baseConfig: { storageType: 'default', ttl: 3600 }
+export const config: EventConfig = {
+  type: 'event',
+  name: 'StepName',
+  subscribes: ['input.topic'],
+  emits: ['output.topic'],
+  input: z.object({...}),
+  flows: ['wake-surf-club']
 }
 ```
 
-## Multi-language Integration
+#### Cron Step (TypeScript)
+```typescript
+export const config: CronConfig = {
+  type: 'cron',
+  name: 'StepName',
+  cron: '0 12 * * FRI', // Every Friday at noon
+  emits: ['event.topic'],
+  flows: ['wake-surf-club']
+}
+```
 
-### Language Selection Guide
-- **JavaScript**: Rapid prototyping, simple APIs, real-time features, event-driven processing
-- **TypeScript**: Complex APIs, type-safe business logic, frontend integration, production systems
-- **Python**: ML/AI processing, data science, scientific computing, complex algorithms
-- **Ruby**: Background jobs, data manipulation, system integration, batch processing
+## 🔐 Environment Variables
 
-### Cross-language Data Flow
-1. **JavaScript/TypeScript** receives HTTP requests and validates data
-2. **Python** processes ML/AI workloads and complex computations
-3. **Ruby** handles data exports and background processing
-4. All languages communicate seamlessly via Motia events and shared state
+```bash
+# Twilio SMS Configuration
+TWILIO_ACCOUNT_SID=your_twilio_account_sid
+TWILIO_AUTH_TOKEN=your_twilio_auth_token
+TWILIO_FROM_NUMBER=+1234567890
 
-## Available Cursor Rule Patterns
+# JWT Signing Secret (auto-generated by pnpm setup)
+HOST_SIGNING_SECRET=your-super-secure-secret-key-here
 
-The cursor rules provide comprehensive, production-ready patterns that work for **absolutely any application type**. These patterns are completely generic and adaptable - never limiting you to specific domains or use cases:
+# Public App URL (for generating links in SMS)
+PUBLIC_APP_URL=http://localhost:3000
 
-### Core Application Patterns
-- **Complete Application Architecture** - Full-stack project structure and organization
-- **Authentication & Authorization** - JWT, OAuth, multi-factor auth, session management  
-- **Real-time Streaming** - Live updates, notifications, collaborative features
-- **Multi-language Workflows** - TypeScript, Python, Ruby unified workflows
+# Timezone (default: America/Chicago)
+TIMEZONE=America/Chicago
+```
 
-### API & Integration Patterns
-- **RESTful API Design** - CRUD operations, filtering, pagination, versioning
-- **Batch Operations** - Bulk processing, transaction handling
-- **Rate Limiting & Security** - Protection, validation, middleware
-- **External Service Integration** - Third-party APIs, webhooks
+## 📱 Key Data Models
 
-### Background Processing Patterns
-- **Job Queue Systems** - Async task processing, retry logic
-- **Scheduled Tasks** - Cron jobs, maintenance, monitoring
-- **Long-running Processes** - Data processing, exports, analysis
-- **Process Coordination** - Multi-step job workflows
+### Friend
+```typescript
+interface Friend {
+  id: string              // UUID for friend
+  name: string            // Display name
+  phoneE164: string       // E164 format: "+1234567890"
+  active: boolean         // Whether to send invites
+  createdAt: string       // ISO timestamp
+}
+```
 
-### AI Agent Patterns
-- **Intelligent Agents** - Planning, execution, decision making
-- **Content Generation** - Text, code, document creation
-- **Multi-agent Coordination** - Agent collaboration, workflow orchestration
-- **AI-powered Workflows** - Automated decision trees, smart processing
+### Session
+```typescript
+interface Session {
+  id: string              // UUID for session
+  date: string            // YYYY-MM-DD format
+  startTime: string       // "07:00" format
+  endTime: string         // "09:00" format
+  capacity: number        // Max attendees (default: 3)
+  status: 'draft' | 'published' | 'closed'
+  location: string | null // Meeting location
+  createdAt: string       // ISO timestamp
+}
+```
 
-### Workflow Patterns
-- **Linear Workflows** - Sequential step-by-step processes
-- **Parallel Processing** - Fan-out/fan-in, concurrent execution
-- **State Machines** - Complex approval flows, status management
-- **Conditional Routing** - Dynamic process routing, business rules
+### Booking
+```typescript
+interface Booking {
+  id: string              // UUID for booking
+  sessionId: string       // Reference to session
+  friendId: string        // Reference to friend
+  phoneE164: string       // Friend's phone (for lookup)
+  status: 'confirmed' | 'canceled' | 'waitlisted'
+  createdAt: string       // ISO timestamp
+  canceledAt?: string     // ISO timestamp if canceled
+}
+```
 
-### Production Patterns
-- **Deployment & DevOps** - Docker, CI/CD, monitoring, health checks
-- **Error Handling** - Comprehensive error management, retry strategies
-- **Performance Optimization** - Caching, compression, response optimization
-- **Testing Strategies** - Unit tests, integration tests, workflow testing
+## 🎯 Common Tasks
 
-## Authentication Patterns
+### Adding New API Endpoint
+1. Create step file in `steps/`
+2. Define API config with method, path, schemas
+3. Implement handler with proper error handling
+4. Add to frontend if needed
+5. Test with Motia Workbench
 
-Always implement:
-- JWT token management with refresh tokens
-- Password hashing with bcrypt (12+ rounds)
-- Email verification flows
-- Rate limiting on auth endpoints
-- Proper middleware for protected routes
-- Structured error responses
+### Adding New Event Handler
+1. Create step file in `steps/`
+2. Define event config with subscribes/emits
+3. Implement handler with state management
+4. Test event flow
+5. Add logging and error handling
 
-## Real-time Features
+### Adding New Frontend Component
+1. Create component in `src/components/`
+2. Add routing in `App.tsx` if needed
+3. Implement API integration
+4. Add proper error handling and loading states
+5. Test responsive design
 
-For live applications:
-- Use Motia Streams for real-time data
-- Implement proper cleanup with TTL
-- Broadcast events to specific users/rooms
-- Handle connection state properly
-- Implement reconnection logic
+## 🐛 Debugging
 
-## State Management
+### Backend Debugging
+- Use Motia Workbench: http://localhost:8000/workbench
+- Check step logs with traceId
+- Verify event subscriptions and emissions
+- Test with seed data: `pnpm seed`
 
-- Use traceId for flow-scoped state
-- Implement hierarchical keys (`user:${id}:profile`)
-- Clean up state when flows complete
-- Use appropriate TTL for data retention
-- Type state data properly in TypeScript
+### Frontend Debugging
+- Check browser console for errors
+- Use React DevTools
+- Test API calls in Network tab
+- Verify responsive design
 
-## Testing Strategy
+### Common Issues
+- **SMS not sending**: Check Twilio credentials and phone format
+- **Booking not working**: Verify JWT token and session status
+- **Admin panel issues**: Check admin token and API endpoints
 
-- Unit tests for all step handlers
-- Integration tests for complete flows
-- Mock external services in tests
-- Test error scenarios and edge cases
-- Use `@motiadev/test` utilities
-- Test multi-language workflows end-to-end
+## 🧪 Testing
 
-## Production Deployment
+### Test Data
+```bash
+# Generate test data and tokens
+pnpm seed
+```
 
-### Environment Variables
-Set required environment variables:
-- `JWT_SECRET` (32+ characters)
-- `DATABASE_URL` for persistence
-- `REDIS_URL` for state management
-- External service APIs (OpenAI, SendGrid, etc.)
+### Manual Testing
+1. Start app: `pnpm dev:full`
+2. Visit: http://localhost:3000
+3. Use admin panel: http://localhost:3000/admin
+4. Test booking flow with generated links
+5. Check SMS delivery in Twilio console
 
-### Docker Deployment
-- Use multi-stage builds
-- Install all language runtimes
-- Set proper health checks
-- Use non-root users
-- Configure resource limits
+## 📁 Project Structure
 
-### Monitoring
-- Implement `/health` endpoint
-- Use structured logging (JSON format)
-- Set up error tracking (Sentry)
-- Monitor system metrics
-- Implement alerting for critical issues
+```
+wake-surf-club/
+├── tasks/                    # 📝 Task documentation (CREATE THESE!)
+│   ├── add-new-feature.md
+│   ├── fix-booking-bug.md
+│   └── update-sms-templates.md
+├── agents-context/           # 📚 Context files (READ THESE FIRST!)
+│   ├── APP_OVERVIEW.md
+│   ├── WORKFLOW_ARCHITECTURE.md
+│   ├── DATA_MODELS.md
+│   ├── FRONTEND_COMPONENTS.md
+│   ├── DEVELOPMENT_GUIDE.md
+│   └── API_REFERENCE.md
+├── steps/                    # Motia workflow steps
+├── src/                      # React frontend
+├── types/                    # TypeScript definitions
+└── scripts/                  # Setup and utility scripts
+```
 
-## Security Best Practices
+## 🔄 Complete Workflow Example
 
-- Validate all inputs with Zod schemas
-- Use parameterized queries for databases
-- Implement proper CORS configuration
-- Add security headers (helmet)
-- Rate limit all public endpoints
-- Never log sensitive data
-- Use HTTPS in production
-- Implement proper session management
+### Step 1: Create Task File
+```bash
+# Example: Adding a new feature
+touch tasks/add-waitlist-feature.md
+```
 
-## Performance Guidelines
+### Step 2: Document the Task
+```markdown
+# Task: Add Waitlist Feature
 
-- Use compression for large responses
-- Implement caching strategies
-- Optimize database queries
-- Use connection pooling
-- Monitor response times
-- Implement request timeouts
-- Use CDN for static assets
+## Objective
+Allow friends to join a waitlist when sessions are full, with automatic promotion when spots open.
 
-## Error Handling Standards
+## Context
+Currently when sessions are full, friends get a "Session Full" message. We need to capture their interest and notify them when spots become available.
 
-- Always use structured error responses
-- Log errors with full context (traceId, userId, etc.)
-- Don't expose internal errors to users
-- Implement proper HTTP status codes
-- Use circuit breakers for external services
-- Implement retry logic with exponential backoff
+## Requirements
+- [ ] Add waitlist status to Booking model
+- [ ] Create waitlist API endpoint
+- [ ] Update booking flow to handle waitlist
+- [ ] Add waitlist management to admin panel
+- [ ] Send notifications when spots open
 
-## Development Workflow
+## Implementation Plan
+1. Update Booking model with waitlist status
+2. Create waitlist API endpoint
+3. Update booking confirmation flow
+4. Add admin waitlist management
+5. Create notification system for waitlist promotions
 
-1. **Plan**: Define the flow and required steps
-2. **Create**: Start with step configurations
-3. **Implement**: Write handlers with proper error handling
-4. **Test**: Add unit and integration tests
-5. **Integrate**: Connect steps via topics/events
-6. **Monitor**: Add logging and observability
-7. **Deploy**: Use proper CI/CD pipelines
+## Files to Modify
+- `types/models.ts` - Add waitlist status
+- `steps/04-book-from-link.step.ts` - Handle waitlist bookings
+- `steps/05-cancel-from-link.step.ts` - Check for waitlist promotions
+- `src/components/AdminPanel.tsx` - Add waitlist management
+- `src/components/UserInterface.tsx` - Show waitlist option
 
-## Common Patterns
+## Testing Plan
+- [ ] Test booking when session is full
+- [ ] Test waitlist promotion when someone cancels
+- [ ] Test admin waitlist management
+- [ ] Test SMS notifications for waitlist
 
-### Production Application Style
-- Multi-language workflows (TypeScript + Python + Ruby)
-- Real-time data streaming and live updates
-- Authentication with user sessions and JWT management
-- AI/ML integration for intelligent processing
-- Comprehensive monitoring and health checks
-- Event-driven architecture with proper error handling
+## Notes
+Consider implementing a first-come-first-served waitlist system.
+```
 
-### Data Processing Pipeline
-1. API Step (JS/TS) - Receive and validate incoming data
-2. Event Step (Python) - Process with ML/AI or complex computations
-3. Event Step (JS/TS) - Format results and trigger notifications
-4. Stream updates for real-time UI synchronization
+### Step 3: Read Context Files
+```bash
+# Read all context files before starting
+cat agents-context/APP_OVERVIEW.md
+cat agents-context/WORKFLOW_ARCHITECTURE.md
+cat agents-context/DATA_MODELS.md
+# ... etc
+```
 
-### Background Job Processing
-1. API Step (JS/TS) - Queue job with parameters and metadata
-2. Event Step (Ruby) - Process job asynchronously with retry logic
-3. Cron Step - Clean up completed jobs and maintenance
-4. Notification Step - Send completion alerts and status updates
+### Step 4: Implement Changes
+Follow the implementation plan, making changes to the specified files.
 
-## Debugging Tips
+### Step 5: Update Context Documentation
+```bash
+# Update relevant context files
+# Edit agents-context/DATA_MODELS.md - Add waitlist status
+# Edit agents-context/WORKFLOW_ARCHITECTURE.md - Add waitlist flow
+# Edit agents-context/API_REFERENCE.md - Add waitlist endpoints
+# Edit agents-context/FRONTEND_COMPONENTS.md - Add waitlist UI
+```
 
-- Use `motia dev:debug` for verbose logging
-- Check step handler names match config names
-- Verify topic names in subscribes/emits arrays
-- Use Workbench UI to visualize flows
-- Check state data in development tools
-- Monitor logs for validation errors
-- Test with curl/Postman for API debugging
+### Step 6: Test and Validate
+```bash
+# Test the implementation
+pnpm dev:full
+pnpm seed
+# Test the new feature thoroughly
+```
 
-## External Integrations
+## 🎯 Task Categories
 
-When integrating external services:
-- Always use environment variables for API keys
-- Implement proper error handling and retries
-- Add circuit breakers for reliability
-- Mock services in tests
-- Log integration attempts and failures
-- Handle rate limits gracefully
-- Validate responses from external APIs
+### Backend Tasks
+- **New API endpoints** → Update `API_REFERENCE.md`
+- **New steps** → Update `WORKFLOW_ARCHITECTURE.md`
+- **Data model changes** → Update `DATA_MODELS.md`
+- **Event flow changes** → Update `WORKFLOW_ARCHITECTURE.md`
 
-Remember: Motia excels at building production-ready backends quickly by unifying different languages and paradigms in a single, event-driven system.
+### Frontend Tasks
+- **New components** → Update `FRONTEND_COMPONENTS.md`
+- **UI changes** → Update `FRONTEND_COMPONENTS.md`
+- **New routes** → Update `FRONTEND_COMPONENTS.md`
+
+### Feature Tasks
+- **New features** → Update `APP_OVERVIEW.md`
+- **Workflow changes** → Update `WORKFLOW_ARCHITECTURE.md`
+- **New integrations** → Update `DEVELOPMENT_GUIDE.md`
+
+## 📝 Documentation Standards
+
+### Task File Naming
+- Use kebab-case: `add-waitlist-feature.md`
+- Be descriptive: `fix-sms-delivery-issue.md`
+- Include action: `update-booking-flow.md`
+
+### Context File Updates
+- **Always update** relevant context files after changes
+- **Include examples** of new code patterns
+- **Update diagrams** if workflow changes
+- **Add new API endpoints** to reference
+- **Document new data models** and types
+
+### Code Comments
+- **Document complex logic** in step handlers
+- **Explain business rules** in comments
+- **Include examples** in JSDoc comments
+- **Document state keys** and their purposes
+
+## 🚨 Common Mistakes to Avoid
+
+1. **Skipping task documentation** - Always create task files first
+2. **Not reading context files** - Leads to inconsistent implementations
+3. **Forgetting to update context** - Documentation becomes outdated
+4. **Not following naming conventions** - Breaks project consistency
+5. **Skipping testing** - Can break existing functionality
+6. **Not considering SMS integration** - Many features need SMS notifications
+
+## ✅ Success Checklist
+
+Before considering any task complete:
+
+- [ ] Task file created and documented
+- [ ] Context files read and understood
+- [ ] Implementation follows existing patterns
+- [ ] All relevant context files updated
+- [ ] Code tested with real data
+- [ ] SMS integration considered (if applicable)
+- [ ] Error handling implemented
+- [ ] Logging added for debugging
+- [ ] Mobile-first design maintained
+- [ ] Security best practices followed
+
+## 🎉 Remember
+
+This is a production-ready system that handles real SMS communications and bookings. Always:
+- **Test thoroughly** with real data
+- **Follow established patterns**
+- **Update documentation** as you go
+- **Consider the user experience**
+- **Think about edge cases**
+- **Plan for error scenarios**
+
+The context files in `agents-context/` are your best friends - they contain everything you need to understand and work on this system effectively!

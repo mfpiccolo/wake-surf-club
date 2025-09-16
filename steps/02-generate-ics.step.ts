@@ -8,7 +8,7 @@ export const config: EventConfig = {
   name: 'GenerateIcs',
   description: 'Generate ICS calendar invite for surf session',
   subscribes: ['calendar.generate'],
-  emits: ['calendar.generated'],
+  emits: [],
   input: z.object({
     sessionId: z.string(),
     friendId: z.string(),
@@ -98,16 +98,13 @@ export const handler = async (input: any, { emit, logger, state, traceId }: any)
       traceId 
     })
     
-    await emit({
-      topic: 'calendar.generated',
-      data: {
-        sessionId,
-        friendId,
-        friendName,
-        downloadUrl,
-        icsContent,
-        generatedAt: new Date().toISOString()
-      }
+    logger.info('ICS calendar generated successfully', {
+      sessionId,
+      friendId,
+      friendName,
+      downloadUrl,
+      generatedAt: new Date().toISOString(),
+      traceId
     })
     
   } catch (error: any) {
@@ -118,15 +115,13 @@ export const handler = async (input: any, { emit, logger, state, traceId }: any)
       traceId 
     })
     
-    // Emit failure event
-    await emit({
-      topic: 'calendar.failed',
-      data: {
-        sessionId,
-        friendId,
-        error: error.message,
-        failedAt: new Date().toISOString()
-      }
+    // Log failure
+    logger.error('ICS generation failed', {
+      sessionId,
+      friendId,
+      error: error.message,
+      failedAt: new Date().toISOString(),
+      traceId
     })
   }
 }

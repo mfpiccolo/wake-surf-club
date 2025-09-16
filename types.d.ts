@@ -14,7 +14,7 @@ declare module 'motia' {
   interface Handlers {
     'HandleFriendsImport': EventHandler<{ imported: number; errors: { name: string; phone: string; error: string }[] }, never>
     'HandleSessionEvents': EventHandler<{ sessionId: string; date: string; status: string }, never>
-    'HandleCancellation': EventHandler<{ bookingId: string; sessionId: string; friendId: string; phoneE164: string; canceledAt: string }, never>
+    'HandleCancellation': EventHandler<{ bookingId: string; sessionId: string; friendId: string; phoneE164: string; canceledAt: string }, { topic: 'sms.send'; data: { to: string; body: string; type: 'invite' | 'confirmation' | 'reminder' | 'promotion' | 'cancellation'; dedupeKey?: string } }>
     'CalendarDownload': ApiRouteHandler<Record<string, unknown>, ApiResponse<200, { content: string }> | ApiResponse<404, { error: string }> | ApiResponse<500, { error: string }>, never>
     'PublicSessionInfo': ApiRouteHandler<Record<string, unknown>, ApiResponse<200, { session: { id: string; date: string; startTime: string; endTime: string; capacity: number; status: string; location: unknown }; roster: { name: string; phoneMasked: string }[]; stats: { confirmed: number; available: number } }> | ApiResponse<404, { error: string }> | ApiResponse<500, { error: string }>, never>
     'ManualInviteTrigger': EventHandler<{ triggeredBy: string; triggeredAt: string }, { topic: 'sms.send'; data: { to: string; body: string; type: 'invite' | 'confirmation' | 'reminder' | 'promotion' | 'cancellation'; dedupeKey?: string } }>

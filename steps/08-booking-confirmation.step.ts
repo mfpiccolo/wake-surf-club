@@ -7,7 +7,7 @@ export const config: EventConfig = {
   name: 'BookingConfirmation',
   description: 'Send confirmation SMS and generate calendar invite when booking is created',
   subscribes: ['booking.created'],
-  emits: ['sms.send', 'calendar.generate', 'confirmation.sent', 'confirmation.failed'],
+  emits: ['sms.send', 'calendar.generate'],
   input: z.object({
     bookingId: z.string(),
     sessionId: z.string(),
@@ -79,16 +79,14 @@ export const handler = async (input: any, { emit, logger, state, traceId }: any)
         traceId 
       })
       
-      await emit({
-        topic: 'confirmation.sent',
-        data: {
-          bookingId,
-          friendId,
-          friendName,
-          phoneE164,
-          sessionId,
-          sentAt: new Date().toISOString()
-        }
+      logger.info('Booking confirmation sent', {
+        bookingId,
+        friendId,
+        friendName,
+        phoneE164,
+        sessionId,
+        sentAt: new Date().toISOString(),
+        traceId
       })
       
     } else if (status === 'waitlisted') {
@@ -121,16 +119,14 @@ export const handler = async (input: any, { emit, logger, state, traceId }: any)
       traceId 
     })
     
-    await emit({
-      topic: 'confirmation.failed',
-      data: {
-        bookingId,
-        friendId,
-        phoneE164,
-        sessionId,
-        error: error.message,
-        failedAt: new Date().toISOString()
-      }
+    logger.error('Booking confirmation failed', {
+      bookingId,
+      friendId,
+      phoneE164,
+      sessionId,
+      error: error.message,
+      failedAt: new Date().toISOString(),
+      traceId
     })
   }
 }

@@ -6,7 +6,7 @@ export const config: EventConfig = {
   name: 'HandleFriendsImport',
   description: 'Handle friends import events for logging and notifications',
   subscribes: ['friends.imported'],
-  emits: ['friends.processed'],
+  emits: [],
   input: z.object({
     imported: z.number(),
     errors: z.array(z.object({
@@ -18,7 +18,7 @@ export const config: EventConfig = {
   flows: ['wake-surf-club']
 }
 
-export const handler: Handlers['HandleFriendsImport'] = async (input, { emit, logger, state, traceId }) => {
+export const handler: Handlers['HandleFriendsImport'] = async (input, { emit, logger, state, traceId }: any) => {
   const { imported, errors } = input
   
   try {
@@ -36,14 +36,12 @@ export const handler: Handlers['HandleFriendsImport'] = async (input, { emit, lo
       })
     }
     
-    // Emit processed event for logging/auditing
-    await emit({
-      topic: 'friends.processed',
-      data: {
-        imported,
-        errorCount: errors.length,
-        processedAt: new Date().toISOString()
-      }
+    // Log the processing completion
+    logger.info('Friends import processing completed', {
+      imported,
+      errorCount: errors.length,
+      processedAt: new Date().toISOString()
+      
     })
     
   } catch (error: any) {

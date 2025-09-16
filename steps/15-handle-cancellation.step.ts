@@ -7,7 +7,7 @@ export const config: EventConfig = {
   name: 'HandleCancellation',
   description: 'Handle booking cancellation and waitlist promotion',
   subscribes: ['booking.canceled'],
-  emits: ['waitlist.promoted', 'cancellation.processed'],
+  emits: ['sms.send'],
   input: z.object({
     bookingId: z.string(),
     sessionId: z.string(),
@@ -18,7 +18,7 @@ export const config: EventConfig = {
   flows: ['wake-surf-club']
 }
 
-export const handler: Handlers['HandleCancellation'] = async (input, { emit, logger, state, traceId }) => {
+export const handler: Handlers['HandleCancellation'] = async (input, { emit, logger, state, traceId }: any) => {
   const { bookingId, sessionId, friendId, phoneE164, canceledAt } = input
   
   try {
@@ -30,7 +30,7 @@ export const handler: Handlers['HandleCancellation'] = async (input, { emit, log
     }
     
     // Get all bookings for this session
-    const allBookings = await state.getAll('bookings')
+    const allBookings = await state.getAll('bookings') as any
     const sessionBookings = Object.values(allBookings).filter(
       (booking: any) => booking.sessionId === sessionId
     )
@@ -46,7 +46,7 @@ export const handler: Handlers['HandleCancellation'] = async (input, { emit, log
     // Check if we can promote someone from waitlist
     if (confirmedBookings.length < session.capacity && waitlistedBookings.length > 0) {
       // Promote the first person on the waitlist
-      const nextInLine = waitlistedBookings[0]
+      const nextInLine = waitlistedBookings[0] as any
       
       // Update their status to confirmed
       const updatedBooking = {
@@ -81,41 +81,23 @@ export const handler: Handlers['HandleCancellation'] = async (input, { emit, log
         }
       }
       
-      // Emit waitlist promotion event
-      await emit({
-        topic: 'waitlist.promoted',
-        data: {
-          sessionId,
-          promotedBookingId: nextInLine.id,
-          promotedFriendId: nextInLine.friendId,
-          promotedAt: new Date().toISOString()
-        }
-      })
-      
+      // Log waitlist promotion
       logger.info('Waitlist promotion completed', {
         sessionId,
         promotedBookingId: nextInLine.id,
         promotedFriendId: nextInLine.friendId,
+        promotedAt: new Date().toISOString(),
         traceId
       })
     }
     
-    // Emit cancellation processed event
-    await emit({
-      topic: 'cancellation.processed',
-      data: {
-        bookingId,
-        sessionId,
-        friendId,
-        canceledAt,
-        processedAt: new Date().toISOString()
-      }
-    })
-    
-    logger.info('Cancellation processed successfully', {
+    // Log cancellation processing completion
+    logger.info('Cancellation processing completed', {
       bookingId,
       sessionId,
       friendId,
+      canceledAt,
+      processedAt: new Date().toISOString(),
       traceId
     })
     

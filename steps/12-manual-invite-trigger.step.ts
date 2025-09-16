@@ -8,7 +8,7 @@ export const config: EventConfig = {
   name: 'ManualInviteTrigger',
   description: 'Handle manual invite trigger from admin',
   subscribes: ['invite.manual.trigger'],
-  emits: ['sms.send', 'invite.sent', 'invite.failed'],
+  emits: ['sms.send'],
   input: z.object({
     triggeredBy: z.string(),
     triggeredAt: z.string()
@@ -82,16 +82,14 @@ export const handler: Handlers['ManualInviteTrigger'] = async (input, { emit, lo
           traceId 
         })
         
-        await emit({
-          topic: 'invite.sent',
-          data: {
-            friendId: friend.id,
-            friendName: friend.name,
-            phoneE164: friend.phoneE164,
-            sessionId: session.id,
-            sentAt: new Date().toISOString(),
-            triggeredBy: input.triggeredBy
-          }
+        logger.info('Manual invite sent successfully', {
+          friendId: friend.id,
+          friendName: friend.name,
+          phoneE164: friend.phoneE164,
+          sessionId: session.id,
+          sentAt: new Date().toISOString(),
+          triggeredBy: input.triggeredBy,
+          traceId
         })
         
       } catch (error: any) {
@@ -101,17 +99,15 @@ export const handler: Handlers['ManualInviteTrigger'] = async (input, { emit, lo
           traceId 
         })
         
-        await emit({
-          topic: 'invite.failed',
-          data: {
-            friendId: friend.id,
-            friendName: friend.name,
-            phoneE164: friend.phoneE164,
-            sessionId: session.id,
-            error: error.message,
-            failedAt: new Date().toISOString(),
-            triggeredBy: input.triggeredBy
-          }
+        logger.error('Manual invite failed', {
+          friendId: friend.id,
+          friendName: friend.name,
+          phoneE164: friend.phoneE164,
+          sessionId: session.id,
+          error: error.message,
+          failedAt: new Date().toISOString(),
+          triggeredBy: input.triggeredBy,
+          traceId
         })
       }
     }

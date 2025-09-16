@@ -6,7 +6,7 @@ export const config: CronConfig = {
   name: 'SendMorningReminder',
   description: 'Send morning reminder to booked friends',
   cron: '30 5 * * TUE', // Every Tuesday at 5:30 AM
-  emits: ['sms.send', 'reminder.sent', 'reminder.failed'],
+  emits: ['sms.send'],
   flows: ['wake-surf-club']
 }
 
@@ -77,16 +77,14 @@ export const handler: Handlers['SendMorningReminder'] = async ({ emit, logger, s
           traceId 
         })
         
-        await emit({
-          topic: 'reminder.sent',
-          data: {
-            friendId: friend.id,
-            friendName: friend.name,
-            phoneE164: friend.phoneE164,
-            sessionId: session.id,
-            roster: rosterText,
-            sentAt: new Date().toISOString()
-          }
+        logger.info('Morning reminder sent successfully', {
+          friendId: friend.id,
+          friendName: friend.name,
+          phoneE164: friend.phoneE164,
+          sessionId: session.id,
+          roster: rosterText,
+          sentAt: new Date().toISOString(),
+          traceId
         })
         
       } catch (error: any) {
@@ -96,14 +94,12 @@ export const handler: Handlers['SendMorningReminder'] = async ({ emit, logger, s
           traceId 
         })
         
-        await emit({
-          topic: 'reminder.failed',
-          data: {
-            bookingId: booking.id,
-            sessionId: session.id,
-            error: error.message,
-            failedAt: new Date().toISOString()
-          }
+        logger.error('Morning reminder failed', {
+          bookingId: booking.id,
+          sessionId: session.id,
+          error: error.message,
+          failedAt: new Date().toISOString(),
+          traceId
         })
       }
     }

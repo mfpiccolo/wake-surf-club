@@ -153,8 +153,8 @@
         "sourceHandlePosition": "bottom"
       },
       "steps/02-generate-ics.step.ts": {
-        "x": 1127,
-        "y": 517,
+        "x": 1131,
+        "y": 515,
         "targetHandlePosition": "left"
       },
       "steps/01-send-sms.step.ts": {

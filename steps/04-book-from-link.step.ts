@@ -18,7 +18,7 @@ export const config: ApiRouteConfig = {
     409: z.object({ error: z.string() }),
     500: z.object({ error: z.string() })
   },
-  emits: ['booking.created', 'booking.full', 'booking.waitlisted'],
+  emits: ['booking.created'],
   flows: ['wake-surf-club']
 }
 

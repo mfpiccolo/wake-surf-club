@@ -8,7 +8,7 @@ export const config: EventConfig = {
   name: 'SendSms',
   description: 'Send SMS message via Twilio with retry logic',
   subscribes: ['sms.send'],
-  emits: ['sms.sent', 'sms.failed'],
+  emits: [],
   input: z.object({
     to: z.string(),
     body: z.string(),
@@ -72,15 +72,13 @@ export const handler: Handlers['SendSms'] = async (input, { emit, logger, state,
           })
         }
         
-        await emit({
-          topic: 'sms.sent',
-          data: {
-            messageSid: message.sid,
-            to,
-            type,
-            body,
-            sentAt: new Date().toISOString()
-          }
+        logger.info('SMS sent successfully', {
+          messageSid: message.sid,
+          to,
+          type,
+          body,
+          sentAt: new Date().toISOString(),
+          traceId
         })
         
         return
@@ -112,15 +110,13 @@ export const handler: Handlers['SendSms'] = async (input, { emit, logger, state,
       traceId 
     })
     
-    await emit({
-      topic: 'sms.failed',
-      data: {
-        to,
-        type,
-        body,
-        error: error.message,
-        failedAt: new Date().toISOString()
-      }
+    logger.error('SMS send failed', {
+      to,
+      type,
+      body,
+      error: error.message,
+      failedAt: new Date().toISOString(),
+      traceId
     })
     
     // Store failed message for manual retry

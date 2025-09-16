@@ -132,8 +132,7 @@ export const handler: Handlers['AdminImportFriends'] = async (req, { emit, logge
       topic: 'friends.imported',
       data: {
         imported: imported.length,
-        errors: errors.length,
-        importedAt: new Date().toISOString()
+        errors: errors
       }
     })
     

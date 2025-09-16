@@ -7,7 +7,7 @@ export const config: CronConfig = {
   name: 'SendInviteBlast',
   description: 'Send SMS invites to all active friends for the next Tuesday session',
   cron: '0 15 * * MON', // Every Monday at 3:00 PM
-  emits: ['sms.send', 'invite.sent', 'invite.failed'],
+  emits: ['sms.send'],
   flows: ['wake-surf-club']
 }
 
@@ -76,15 +76,13 @@ export const handler: Handlers['SendInviteBlast'] = async ({ emit, logger, state
           traceId 
         })
         
-        await emit({
-          topic: 'invite.sent',
-          data: {
-            friendId: friend.id,
-            friendName: friend.name,
-            phoneE164: friend.phoneE164,
-            sessionId: session.id,
-            sentAt: new Date().toISOString()
-          }
+        logger.info('Invite sent successfully', {
+          friendId: friend.id,
+          friendName: friend.name,
+          phoneE164: friend.phoneE164,
+          sessionId: session.id,
+          sentAt: new Date().toISOString(),
+          traceId
         })
         
       } catch (error: any) {
@@ -94,16 +92,14 @@ export const handler: Handlers['SendInviteBlast'] = async ({ emit, logger, state
           traceId 
         })
         
-        await emit({
-          topic: 'invite.failed',
-          data: {
-            friendId: friend.id,
-            friendName: friend.name,
-            phoneE164: friend.phoneE164,
-            sessionId: session.id,
-            error: error.message,
-            failedAt: new Date().toISOString()
-          }
+        logger.error('Invite failed', {
+          friendId: friend.id,
+          friendName: friend.name,
+          phoneE164: friend.phoneE164,
+          sessionId: session.id,
+          error: error.message,
+          failedAt: new Date().toISOString(),
+          traceId
         })
       }
     }

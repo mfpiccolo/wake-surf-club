@@ -6,7 +6,7 @@ export const config: EventConfig = {
   name: 'HandleSessionEvents',
   description: 'Handle session creation and existence events',
   subscribes: ['session.created', 'session.exists'],
-  emits: ['session.processed'],
+  emits: [],
   input: z.object({
     sessionId: z.string(),
     date: z.string(),
@@ -15,7 +15,7 @@ export const config: EventConfig = {
   flows: ['wake-surf-club']
 }
 
-export const handler: Handlers['HandleSessionEvents'] = async (input, { emit, logger, state, traceId }) => {
+export const handler: Handlers['HandleSessionEvents'] = async (input, { emit, logger, state, traceId }: any) => {
   const { sessionId, date, status } = input
   
   try {
@@ -26,15 +26,12 @@ export const handler: Handlers['HandleSessionEvents'] = async (input, { emit, lo
       traceId
     })
     
-    // Emit processed event for logging/auditing
-    await emit({
-      topic: 'session.processed',
-      data: {
-        sessionId,
-        date,
-        status,
-        processedAt: new Date().toISOString()
-      }
+    // Log the processing completion
+    logger.info('Session event processing completed', {
+      sessionId,
+      date,
+      status,
+      processedAt: new Date().toISOString()
     })
     
   } catch (error: any) {

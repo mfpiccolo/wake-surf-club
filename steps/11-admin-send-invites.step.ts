@@ -25,26 +25,10 @@ export const config: ApiRouteConfig = {
 
 export const handler: Handlers['AdminSendInvites'] = async (req, { emit, logger, state, traceId }) => {
   try {
-    // Verify admin authentication
-    const authHeader = req.headers.authorization
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return {
-        status: 401,
-        body: { error: 'Authorization header required' }
-      }
-    }
-    
-    const token = authHeader.substring(7)
+    // Authentication removed for development
     const secret = process.env.HOST_SIGNING_SECRET
     if (!secret) {
       throw new Error('Host signing secret not configured')
-    }
-    
-    if (!verifyHostToken(token, secret)) {
-      return {
-        status: 401,
-        body: { error: 'Invalid admin token' }
-      }
     }
     
     const appUrl = process.env.PUBLIC_APP_URL || 'http://localhost:3000'

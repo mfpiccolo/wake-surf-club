@@ -158,12 +158,6 @@ const CalendarView: React.FC<CalendarViewProps> = ({ sessions, onSessionSelect }
                     </div>
                   )}
 
-                  {/* Tuesday Indicator */}
-                  {!session && format(day, 'EEEE') === 'Tuesday' && isCurrentMonth && (
-                    <div className="flex-1 flex items-center justify-center">
-                      <div className="w-2 h-2 bg-gray-300 rounded-full"></div>
-                    </div>
-                  )}
                 </div>
               </div>
             )

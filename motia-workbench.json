@@ -85,13 +85,25 @@
   {
     "id": "wake-surf-club",
     "config": {
+      "steps/24-debug-state.step.ts": {
+        "x": 1462,
+        "y": 108
+      },
+      "steps/22-admin-sessions-list.step.ts": {
+        "x": -1041,
+        "y": 477
+      },
+      "steps/21-admin-create-session.step.ts": {
+        "x": -566,
+        "y": 253
+      },
       "steps/20-seed-demo-data.step.ts": {
-        "x": -156,
-        "y": -222,
+        "x": -261,
+        "y": -209,
         "sourceHandlePosition": "bottom"
       },
       "steps/19-admin-friends-delete.step.ts": {
-        "x": -878,
+        "x": -1027,
         "y": -222
       },
       "steps/18-admin-friends-list.step.ts": {
@@ -99,8 +111,8 @@
         "y": -217
       },
       "steps/17-handle-friends-import.step.ts": {
-        "x": -471,
-        "y": 144,
+        "x": -516,
+        "y": 44,
         "targetHandlePosition": "top"
       },
       "steps/16-handle-session-events.step.ts": {
@@ -134,8 +146,8 @@
         "y": -217
       },
       "steps/09-admin-friends-import.step.ts": {
-        "x": -485,
-        "y": -220,
+        "x": -641,
+        "y": -217,
         "sourceHandlePosition": "bottom"
       },
       "steps/08-booking-confirmation.step.ts": {
@@ -153,34 +165,30 @@
         "sourceHandlePosition": "bottom"
       },
       "steps/05-cancel-from-link.step.ts": {
-        "x": -340,
-        "y": 701
+        "x": -210,
+        "y": 920
       },
       "steps/04-book-from-link.step.ts": {
         "x": -336,
         "y": 485
       },
       "steps/03-seed-next-session.step.ts": {
-        "x": 174,
-        "y": -238,
+        "x": 151,
+        "y": -217,
         "sourceHandlePosition": "bottom"
       },
       "steps/02-generate-ics.step.ts": {
-        "x": 629,
-        "y": 852,
+        "x": 883,
+        "y": 808,
         "targetHandlePosition": "top"
       },
       "steps/01-send-sms.step.ts": {
         "x": 1155,
         "y": 344
       },
-      "steps/21-admin-create-session.step.ts": {
-        "x": 17,
-        "y": 1688
-      },
-      "steps/22-admin-sessions-list.step.ts": {
-        "x": 0,
-        "y": 0
+      "steps/23-direct-booking.step.ts": {
+        "x": -335,
+        "y": 680
       }
     }
   }

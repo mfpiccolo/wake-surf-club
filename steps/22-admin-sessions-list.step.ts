@@ -41,40 +41,31 @@ export const handler: Handlers['AdminSessionsList'] = async (req, { logger, stat
   try {
     logger.info('AdminSessionsList Starting sessions list retrieval', { traceId })
 
-    // Get all sessions from state
-    const sessionsData = await state.get('sessions')
-    if (!sessionsData) {
-      logger.info('AdminSessionsList No sessions found', { traceId })
-      return {
-        status: 200,
-        body: { sessions: [] }
-      }
-    }
-
+    // Since Motia doesn't have state.keys(), we'll check a reasonable date range
+    // Check the next 60 days for any sessions
     const sessions: SessionInfo[] = []
-
-    // Process each session
-    for (const [sessionId, session] of Object.entries(sessionsData)) {
-      if (typeof session === 'object' && session !== null && 'date' in session) {
-        const sessionObj = session as Session
-        
+    
+    const today = new Date()
+    for (let i = 0; i < 60; i++) {
+      const checkDate = new Date(today)
+      checkDate.setDate(today.getDate() + i)
+      const dateStr = checkDate.toISOString().split('T')[0]
+      
+      const session = await state.get('sessions', dateStr) as Session
+      
+      if (session && typeof session === 'object' && 'id' in session) {
         // Get bookings for this session
-        const bookingsData = await state.get('bookings', sessionId)
-        const bookings: Booking[] = []
+        const allBookings = await state.get('bookings', '*') || []
+        const allFriends = await state.get('friends', '*') || []
         
-        if (bookingsData) {
-          for (const [bookingId, booking] of Object.entries(bookingsData)) {
-            if (typeof booking === 'object' && booking !== null && 'sessionId' in booking) {
-              const bookingObj = booking as Booking
-              bookings.push(bookingObj)
-            }
-          }
-        }
-
+        const sessionBookings = Object.values(allBookings).filter(
+          (booking: any) => booking.sessionId === session.id
+        ) as Booking[]
+        
         // Create SessionInfo object
         const sessionInfo: SessionInfo = {
-          session: sessionObj,
-          bookings: bookings
+          session: session,
+          bookings: sessionBookings
         }
 
         sessions.push(sessionInfo)

@@ -33,30 +33,44 @@ const UserInterface: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
   const [bookingStatus, setBookingStatus] = useState<'idle' | 'booking' | 'success' | 'error'>('idle')
   const [bookingMessage, setBookingMessage] = useState('')
+  const [toast, setToast] = useState<{message: string, type: 'success' | 'error'} | null>(null)
 
   useEffect(() => {
     loadSessions()
   }, [])
 
+  const showToast = (message: string, type: 'success' | 'error') => {
+    console.log('Showing toast:', message, type)
+    setToast({ message, type })
+    setTimeout(() => {
+      console.log('Auto-hiding toast')
+      setToast(null)
+    }, 5000) // Auto-hide after 5 seconds
+  }
+
+  // Debug effect to track state changes
+  useEffect(() => {
+    console.log('State changed - bookingStatus:', bookingStatus, 'bookingMessage:', bookingMessage)
+  }, [bookingStatus, bookingMessage])
+
   const loadSessions = async (retryCount = 0) => {
     try {
       setLoading(true)
-      const response = await fetch('/api/session/next')
+      const response = await fetch('/api/sessions')
       if (response.ok) {
         const data = await response.json()
         // Transform API response to match calendar component expectations
-        const sessionInfo = {
-          session: data.session,
-          bookings: data.roster.map((rosterItem: any, index: number) => ({
+        const sessionsInfo = data.sessions.map((sessionData: any) => ({
+          session: sessionData.session,
+          bookings: sessionData.roster.map((rosterItem: any, index: number) => ({
             id: `booking-${index}`,
             friendName: rosterItem.name,
             phoneMasked: rosterItem.phoneMasked,
             status: 'confirmed' as const,
             createdAt: new Date().toISOString()
           }))
-        }
-        // Convert single session to array format for calendar
-        setSessions([sessionInfo])
+        }))
+        setSessions(sessionsInfo)
       } else {
         setError('Failed to load session information')
       }
@@ -75,35 +89,56 @@ const UserInterface: React.FC = () => {
   }
 
   const handleBookSession = async (sessionId: string) => {
+    console.log('Starting booking for session:', sessionId)
     setBookingStatus('booking')
     setBookingMessage('')
+    console.log('Set status to booking, cleared message')
 
     try {
-      // In a real app, this would use a signed link with friend info
-      // For demo purposes, we'll simulate a booking
-      const response = await fetch('/api/book', {
+      // For demo purposes, we'll use a demo friend
+      const response = await fetch('/api/book/direct', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId: sessionId,
-          friendId: 'demo-friend-id', // This would come from the signed link
           friendName: 'Demo Friend',
           phoneE164: '+15551234567'
         })
       })
 
       if (response.ok) {
-        setBookingStatus('success')
-        setBookingMessage('Successfully booked! You will receive a confirmation SMS.')
-        loadSessions() // Refresh to show updated booking count
+        const data = await response.json()
+        console.log('Booking response:', data) // Debug log
+        
+        // Handle different response statuses
+        switch (data.status) {
+          case 'confirmed':
+            showToast(data.message || 'Successfully booked! You will receive a confirmation SMS.', 'success')
+            loadSessions() // Refresh to show updated booking count
+            break
+            
+          case 'already_booked':
+            showToast(data.message || 'You are already booked for this session!', 'error')
+            break
+            
+          case 'full':
+            showToast(data.message || 'Sorry, this session is full.', 'error')
+            break
+            
+          case 'waitlisted':
+            showToast(data.message || 'You are on the waitlist for this session.', 'success')
+            loadSessions() // Refresh to show updated booking count
+            break
+            
+          default:
+            showToast('Unknown booking status received.', 'error')
+        }
       } else {
         const errorData = await response.json()
-        setBookingStatus('error')
-        setBookingMessage(errorData.error || 'Booking failed')
+        showToast(errorData.error || 'Booking failed', 'error')
       }
     } catch (err) {
-      setBookingStatus('error')
-      setBookingMessage('Booking failed. Please try again.')
+      showToast('Booking failed. Please try again.', 'error')
     }
   }
 
@@ -136,7 +171,7 @@ const UserInterface: React.FC = () => {
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">Tuesday Wake Surf Club</h1>
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">Wake Surf Club</h1>
             <p className="text-xl text-gray-600">Join us for an epic morning on the water!</p>
           </div>
         </div>
@@ -144,16 +179,6 @@ const UserInterface: React.FC = () => {
 
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Booking Status Message */}
-        {bookingMessage && (
-          <div className={`mb-6 p-4 rounded-lg ${
-            bookingStatus === 'success' 
-              ? 'bg-green-50 text-green-700 border border-green-200' 
-              : 'bg-red-50 text-red-700 border border-red-200'
-          }`}>
-            {bookingMessage}
-          </div>
-        )}
 
         {/* Calendar */}
         <div className="mb-8">
@@ -169,7 +194,7 @@ const UserInterface: React.FC = () => {
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
           <h3 className="text-lg font-semibold text-blue-900 mb-3">What to Expect</h3>
           <ul className="space-y-2 text-blue-800">
-            <li>• 2-hour wake surfing session every Tuesday morning</li>
+            <li>• 2-hour wake surfing sessions</li>
             <li>• All equipment provided (boards, life jackets, etc.)</li>
             <li>• Experienced instructor and boat driver</li>
             <li>• Perfect for all skill levels</li>
@@ -183,6 +208,32 @@ const UserInterface: React.FC = () => {
           <p className="text-sm mt-1">You'll receive booking confirmations and reminders via text message</p>
         </div>
       </div>
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed top-4 right-4 z-[100] transform transition-all duration-300 ease-in-out">
+          <div className={`px-6 py-4 rounded-lg shadow-xl max-w-sm border-l-4 ${
+            toast.type === 'success' 
+              ? 'bg-green-50 text-green-800 border-green-500' 
+              : 'bg-red-50 text-red-800 border-red-500'
+          }`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className={`w-2 h-2 rounded-full mr-3 ${
+                  toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+                }`}></div>
+                <span className="font-medium">{toast.message}</span>
+              </div>
+              <button 
+                onClick={() => setToast(null)}
+                className="ml-4 text-gray-400 hover:text-gray-600 text-xl leading-none"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

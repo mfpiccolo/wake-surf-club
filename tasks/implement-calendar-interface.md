@@ -67,3 +67,7 @@ Currently the app has separate interfaces for admin and public users. The user w
 - Added session creation confirmation modal with date display and cancel option
 - Fixed click event bubbling - removed global day click handler, added specific click areas for sessions and create buttons
 - Added proper event.stopPropagation() to prevent unwanted modal triggers
+- Fixed AdminSessionsList API - now properly retrieves sessions using date range iteration instead of state.keys()
+- Added proper session date iteration and booking retrieval logic
+- Fixed Motia state API usage - removed non-existent state.keys() method
+- Now checks next 60 days for sessions instead of trying to get all keys

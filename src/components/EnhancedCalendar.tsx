@@ -255,7 +255,7 @@ const SessionModal: React.FC<SessionModalProps> = ({
             <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
               <h3 className="text-lg font-semibold text-blue-900 mb-3">What to Expect</h3>
               <ul className="space-y-2 text-blue-800">
-                <li>• 2-hour wake surfing session every Tuesday morning</li>
+                <li>• 2-hour wake surfing sessions</li>
                 <li>• All equipment provided (boards, life jackets, etc.)</li>
                 <li>• Experienced instructor and boat driver</li>
                 <li>• Perfect for all skill levels</li>

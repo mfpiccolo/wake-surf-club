@@ -41,8 +41,7 @@ const AdminPanel: React.FC = () => {
   const [friends, setFriends] = useState<Friend[]>([])
   const [sessions, setSessions] = useState<SessionInfo[]>([])
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const [toast, setToast] = useState<{message: string, type: 'success' | 'error'} | null>(null)
   
   // User management state
   const [showAddUser, setShowAddUser] = useState(false)
@@ -53,6 +52,15 @@ const AdminPanel: React.FC = () => {
     loadFriends()
     loadSessions()
   }, [])
+
+  const showToast = (message: string, type: 'success' | 'error') => {
+    console.log('Showing toast:', message, type)
+    setToast({ message, type })
+    setTimeout(() => {
+      console.log('Auto-hiding toast')
+      setToast(null)
+    }, 5000) // Auto-hide after 5 seconds
+  }
 
   const loadFriends = async (retryCount = 0) => {
     try {
@@ -143,7 +151,7 @@ const AdminPanel: React.FC = () => {
 
   const handleSendInvites = async () => {
     try {
-      const response = await fetch('/admin/send-invites', {
+      const response = await fetch('/admin/invite/send', {
         method: 'POST'
       })
 
@@ -246,6 +254,59 @@ const AdminPanel: React.FC = () => {
     }
   }
 
+  const handleBookingCreate = async (sessionId: string) => {
+    try {
+      setLoading(true)
+
+      // For demo purposes, we'll use a demo friend
+      const response = await fetch('/api/book/direct', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: sessionId,
+          friendName: 'Demo Friend',
+          phoneE164: '+15551234567'
+        })
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        console.log('Booking response:', data) // Debug log
+        
+        // Handle different response statuses
+        switch (data.status) {
+          case 'confirmed':
+            showToast(data.message || 'Successfully booked! You will receive a confirmation SMS.', 'success')
+            loadSessions() // Refresh to show updated booking count
+            break
+            
+          case 'already_booked':
+            showToast(data.message || 'You are already booked for this session!', 'error')
+            break
+            
+          case 'full':
+            showToast(data.message || 'Sorry, this session is full.', 'error')
+            break
+            
+          case 'waitlisted':
+            showToast(data.message || 'You are on the waitlist for this session.', 'success')
+            loadSessions() // Refresh to show updated booking count
+            break
+            
+          default:
+            showToast('Unknown booking status received.', 'error')
+        }
+      } else {
+        const errorData = await response.json()
+        showToast(errorData.error || 'Booking failed', 'error')
+      }
+    } catch (err) {
+      showToast('Booking failed. Please try again.', 'error')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const formatPhone = (phone: string) => {
     // Format phone number for display
     const cleaned = phone.replace(/\D/g, '')
@@ -263,7 +324,7 @@ const AdminPanel: React.FC = () => {
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Wake Surf Club Admin</h1>
-              <p className="text-gray-600">Manage your Tuesday morning sessions</p>
+              <p className="text-gray-600">Manage your wake surfing sessions</p>
             </div>
           </div>
         </div>
@@ -297,28 +358,6 @@ const AdminPanel: React.FC = () => {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6 flex justify-between items-center">
-            <span>{error}</span>
-            <button 
-              onClick={() => setError(null)}
-              className="text-red-500 hover:text-red-700 ml-4"
-            >
-              ×
-            </button>
-          </div>
-        )}
-        {success && (
-          <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded mb-6 flex justify-between items-center">
-            <span>{success}</span>
-            <button 
-              onClick={() => setSuccess(null)}
-              className="text-green-500 hover:text-green-700 ml-4"
-            >
-              ×
-            </button>
-          </div>
-        )}
 
         {/* Users Tab */}
         {activeTab === 'users' && (
@@ -482,6 +521,7 @@ const AdminPanel: React.FC = () => {
               onSessionCreate={handleSessionCreate}
               onSessionEdit={handleSessionEdit}
               onSessionDelete={handleSessionDelete}
+              onBookingCreate={handleBookingCreate}
               onBookingCancel={handleBookingCancel}
               loading={loading}
             />
@@ -559,6 +599,32 @@ const AdminPanel: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed top-4 right-4 z-[100] transform transition-all duration-300 ease-in-out">
+          <div className={`px-6 py-4 rounded-lg shadow-xl max-w-sm border-l-4 ${
+            toast.type === 'success' 
+              ? 'bg-green-50 text-green-800 border-green-500' 
+              : 'bg-red-50 text-red-800 border-red-500'
+          }`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className={`w-2 h-2 rounded-full mr-3 ${
+                  toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+                }`}></div>
+                <span className="font-medium">{toast.message}</span>
+              </div>
+              <button 
+                onClick={() => setToast(null)}
+                className="ml-4 text-gray-400 hover:text-gray-600 text-xl leading-none"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

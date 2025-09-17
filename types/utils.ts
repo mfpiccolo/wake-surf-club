@@ -9,10 +9,9 @@ export function createSignedToken(
   secret: string,
   expiresIn: string = '24h'
 ): string {
-  const payload: ClaimToken = {
+  const payload = {
     sessionId,
-    phoneE164,
-    exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60) // 24 hours
+    phoneE164
   }
   
   return jwt.sign(payload, secret, { expiresIn })

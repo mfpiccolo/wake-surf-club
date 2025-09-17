@@ -115,11 +115,11 @@ function NextSession() {
       <div className="card">
         <h1 className="title">Next Session Info</h1>
         <p className="subtitle">
-          This would show information about the next Tuesday session.
+          This would show information about upcoming sessions.
         </p>
         <div className="message info">
           <p>
-            <strong>API Endpoint:</strong> This would call /api/session/next to get session details.
+            <strong>API Endpoint:</strong> This would call /api/sessions to get session details.
           </p>
         </div>
       </div>

@@ -1,11 +1,12 @@
 import { ApiRouteConfig, Handlers } from 'motia'
 import { z } from 'zod'
 import { Session, Booking, Friend } from '../types/models'
+import { verifyHostToken, getSessionDateRange, getSessionBookings, buildRosterFromBookings, calculateSessionStats } from '../types/utils'
 
 export const config: ApiRouteConfig = {
   type: 'api',
-  name: 'PublicSessionInfo',
-  description: 'Get all public session information for booking page',
+  name: 'SessionInfo',
+  description: 'Get session information - public or admin based on authentication',
   method: 'GET',
   path: '/api/sessions',
   responseSchema: {
@@ -27,7 +28,13 @@ export const config: ApiRouteConfig = {
         stats: z.object({
           confirmed: z.number(),
           available: z.number()
-        })
+        }),
+        waitlist: z.array(z.object({
+          id: z.string(),
+          friendName: z.string(),
+          phoneMasked: z.string(),
+          createdAt: z.string()
+        })).optional()
       }))
     }),
     500: z.object({ error: z.string() })
@@ -36,65 +43,89 @@ export const config: ApiRouteConfig = {
   flows: ['wake-surf-club']
 }
 
-export const handler = async (req: any, { emit, logger, state, traceId }: any) => {
+export const handler: Handlers['SessionInfo'] = async (req, { emit, logger, state, traceId }) => {
   try {
-    logger.info('PublicSessionsInfo Starting sessions retrieval', { traceId })
-
-    // Check the next 60 days for any published sessions
-    const sessionsInfo: any[] = []
+    // Check if this is an admin request
+    const authHeader = req.headers.authorization
+    const isAdmin = authHeader && authHeader.startsWith('Bearer ')
     
-    const today = new Date()
-    for (let i = 0; i < 60; i++) {
-      const checkDate = new Date(today)
-      checkDate.setDate(today.getDate() + i)
-      const dateStr = checkDate.toISOString().split('T')[0]
-      
-      const session = await state.get('sessions', dateStr) as Session
-      
-      if (session && typeof session === 'object' && 'id' in session && session.status === 'published') {
-        // Get all confirmed bookings for this session
-        const allBookings = await state.get('bookings', '*') || []
-        const allFriends = await state.get('friends', '*') || []
-        
-        const confirmedBookings = Object.values(allBookings).filter(
-          (booking: any) => booking.sessionId === session.id && booking.status === 'confirmed'
-        ) as Booking[]
-        
-        // Build roster (only confirmed bookings)
-        const roster = confirmedBookings.map((booking: Booking) => {
-          const friend = allFriends[booking.friendId] as Friend
-          return {
-            name: friend?.name || 'Friend',
-            phoneMasked: booking.phoneE164.replace(/(\+\d{1,3})\d{3}(\d{3})\d{4}/, '$1***-***-$2')
-          }
-        })
-        
-        const stats = {
-          confirmed: confirmedBookings.length,
-          available: Math.max(0, session.capacity - confirmedBookings.length)
+    if (isAdmin) {
+      const token = authHeader.substring(7)
+      const secret = process.env.HOST_SIGNING_SECRET
+      if (!secret || !verifyHostToken(token, secret)) {
+        return {
+          status: 401,
+          body: { error: 'Invalid admin token' }
         }
-        
-        sessionsInfo.push({
-          session: {
-            id: session.id,
-            date: session.date,
-            startTime: session.startTime,
-            endTime: session.endTime,
-            capacity: session.capacity,
-            status: session.status,
-            location: session.location
-          },
-          roster,
-          stats
-        })
       }
     }
-
-    // Sort sessions by date (earliest first)
-    sessionsInfo.sort((a, b) => new Date(a.session.date).getTime() - new Date(b.session.date).getTime())
     
-    logger.info('Public sessions info retrieved', { 
+    logger.info('SessionInfo Starting sessions retrieval', { 
+      isAdmin, 
+      traceId 
+    })
+
+    // Get all sessions efficiently - ONE CALL
+    const sessionsInfo: any[] = []
+    const allSessions = await state.get('sessions', 'list') || []
+    const allFriends = await state.get('friends', 'list') || []
+    
+    // Process sessions
+    for (const session of allSessions) {
+      // For public access, only show published sessions
+      // For admin access, show all sessions
+      if (!isAdmin && session.status !== 'published') {
+        continue
+      }
+      
+      // Get all bookings for this session
+      const sessionBookings = await getSessionBookings(state, session.id)
+      const confirmedBookings = sessionBookings.filter(b => b.status === 'confirmed')
+      const waitlistedBookings = sessionBookings.filter(b => b.status === 'waitlisted')
+      
+      // Build roster using utility function
+      const roster = buildRosterFromBookings(confirmedBookings, allFriends, 'confirmed')
+      
+      // Calculate stats using utility function
+      const stats = calculateSessionStats(sessionBookings, session.capacity)
+      
+      const sessionData: any = {
+        session: {
+          id: session.id,
+          date: session.date,
+          startTime: session.startTime,
+          endTime: session.endTime,
+          capacity: session.capacity,
+          status: session.status,
+          location: session.location
+        },
+        roster,
+        stats
+      }
+      
+      // Add waitlist info for admin access
+      if (isAdmin && waitlistedBookings.length > 0) {
+        sessionData.waitlist = buildRosterFromBookings(waitlistedBookings, allFriends, 'waitlisted').map((rosterItem, index) => ({
+          id: waitlistedBookings[index].id,
+          friendName: rosterItem.name,
+          phoneMasked: rosterItem.phoneMasked,
+          createdAt: waitlistedBookings[index].createdAt
+        }))
+      }
+      
+      sessionsInfo.push(sessionData)
+    }
+
+    // Sort sessions by date (earliest first for public, newest first for admin)
+    sessionsInfo.sort((a, b) => {
+      const dateA = new Date(a.session.date).getTime()
+      const dateB = new Date(b.session.date).getTime()
+      return isAdmin ? dateB - dateA : dateA - dateB
+    })
+    
+    logger.info('Sessions info retrieved', { 
       sessionCount: sessionsInfo.length,
+      isAdmin,
       traceId 
     })
     
@@ -106,7 +137,7 @@ export const handler = async (req: any, { emit, logger, state, traceId }: any) =
     }
     
   } catch (error: any) {
-    logger.error('Failed to get public sessions info', { error: error.message, traceId })
+    logger.error('Failed to get sessions info', { error: error.message, traceId })
     
     return {
       status: 500,

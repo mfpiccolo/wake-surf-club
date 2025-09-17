@@ -11,6 +11,11 @@ The Wake Surf Club uses Motia's event-driven architecture where **Steps** commun
 03-seed-next-session.step.ts (Cron: Friday 12:00pm)
 ├── Emits: session.created, session.exists
 └── Creates: Next Tuesday session with capacity=3
+
+21-admin-create-session.step.ts (API Endpoint)
+├── Method: POST /admin/session/create
+├── Emits: session.created
+└── Creates: Manual session creation for admin
 ```
 
 ### 2. Invitation System
@@ -19,6 +24,11 @@ The Wake Surf Club uses Motia's event-driven architecture where **Steps** commun
 ├── Subscribes: (triggered by cron)
 ├── Emits: sms.send
 └── Sends: SMS invites to all active friends
+
+11-admin-send-invites.step.ts (API Endpoint)
+├── Method: POST /admin/invite/send
+├── Emits: sms.send
+└── Sends: Manual invite blast for admin
 ```
 
 ### 3. SMS Processing
@@ -32,9 +42,14 @@ The Wake Surf Club uses Motia's event-driven architecture where **Steps** commun
 ### 4. Booking Flow
 ```
 04-book-from-link.step.ts (API Endpoint)
-├── Subscribes: (HTTP POST /api/book)
+├── Method: POST /api/book
 ├── Emits: booking.created
 └── Processes: Signed link bookings
+
+23-direct-booking.step.ts (API Endpoint)
+├── Method: POST /api/book/direct
+├── Emits: booking.created
+└── Processes: Direct bookings (admin/frontend)
 ```
 
 ### 5. Confirmation Flow

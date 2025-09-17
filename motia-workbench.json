@@ -85,74 +85,43 @@
   {
     "id": "wake-surf-club",
     "config": {
-      "steps/24-debug-state.step.ts": {
-        "x": 1462,
-        "y": 108
-      },
-      "steps/22-admin-sessions-list.step.ts": {
-        "x": -1041,
-        "y": 477
+      "steps/23-direct-booking.step.ts": {
+        "x": -351,
+        "y": 1079
       },
       "steps/21-admin-create-session.step.ts": {
-        "x": -566,
-        "y": 253
-      },
-      "steps/20-seed-demo-data.step.ts": {
-        "x": -261,
-        "y": -209,
-        "sourceHandlePosition": "bottom"
+        "x": -724,
+        "y": 245
       },
       "steps/19-admin-friends-delete.step.ts": {
-        "x": -1027,
-        "y": -222
+        "x": -584,
+        "y": -216
       },
       "steps/18-admin-friends-list.step.ts": {
         "x": 563,
         "y": -217
       },
-      "steps/17-handle-friends-import.step.ts": {
-        "x": -516,
-        "y": 44,
-        "targetHandlePosition": "top"
-      },
-      "steps/16-handle-session-events.step.ts": {
-        "x": -90,
-        "y": 147,
-        "targetHandlePosition": "top"
-      },
       "steps/15-handle-cancellation.step.ts": {
-        "x": 320,
-        "y": 680
+        "x": 272,
+        "y": 626
       },
       "steps/14-calendar-download.step.ts": {
-        "x": -711,
+        "x": -728,
         "y": 720
       },
-      "steps/13-public-session-info.step.ts": {
-        "x": -728,
-        "y": 487
-      },
-      "steps/12-manual-invite-trigger.step.ts": {
-        "x": 336,
-        "y": 344
-      },
       "steps/11-admin-send-invites.step.ts": {
-        "x": -14,
+        "x": 295,
         "y": 311,
         "sourceHandlePosition": "right"
       },
-      "steps/10-admin-session-info.step.ts": {
-        "x": 912,
-        "y": -217
-      },
       "steps/09-admin-friends-import.step.ts": {
-        "x": -641,
-        "y": -217,
+        "x": -192,
+        "y": -214,
         "sourceHandlePosition": "bottom"
       },
       "steps/08-booking-confirmation.step.ts": {
-        "x": 324,
-        "y": 508
+        "x": 270,
+        "y": 948
       },
       "steps/07-send-morning-reminder.step.ts": {
         "x": 567,
@@ -166,11 +135,11 @@
       },
       "steps/05-cancel-from-link.step.ts": {
         "x": -210,
-        "y": 920
+        "y": 593
       },
       "steps/04-book-from-link.step.ts": {
-        "x": -336,
-        "y": 485
+        "x": -331,
+        "y": 873
       },
       "steps/03-seed-next-session.step.ts": {
         "x": 151,
@@ -178,17 +147,17 @@
         "sourceHandlePosition": "bottom"
       },
       "steps/02-generate-ics.step.ts": {
-        "x": 883,
-        "y": 808,
-        "targetHandlePosition": "top"
+        "x": 940,
+        "y": 1083,
+        "targetHandlePosition": "left"
       },
       "steps/01-send-sms.step.ts": {
-        "x": 1155,
+        "x": 1294,
         "y": 344
       },
-      "steps/23-direct-booking.step.ts": {
-        "x": -335,
-        "y": 680
+      "steps/13-public-session-info.step.ts": {
+        "x": 0,
+        "y": 0
       }
     }
   }

@@ -1,6 +1,7 @@
 import { ApiRouteConfig, Handlers } from 'motia'
 import { z } from 'zod'
 import { Friend, Session, Booking } from '../types/models'
+import { getSessionBookings, buildRosterFromBookings } from '../types/utils'
 
 const DirectBookRequestSchema = z.object({
   sessionId: z.string(),
@@ -108,11 +109,9 @@ export const handler: Handlers['DirectBooking'] = async (req, { emit, logger, st
       }
     }
     
-    // Get current confirmed bookings count
-    const allBookings = await state.get('bookings', '*')
-    const confirmedBookings = allBookings ? Object.values(allBookings).filter(
-      (booking: any) => booking.sessionId === sessionId && booking.status === 'confirmed'
-    ) : []
+    // Get current confirmed bookings count using utility
+    const sessionBookings = await getSessionBookings(state, sessionId)
+    const confirmedBookings = sessionBookings.filter(b => b.status === 'confirmed')
     
     const bookingId = crypto.randomUUID()
     let bookingStatus: 'confirmed' | 'waitlisted' = 'confirmed'
@@ -145,6 +144,11 @@ export const handler: Handlers['DirectBooking'] = async (req, { emit, logger, st
     // Store booking with atomic key (matching pattern from 04-book-from-link.step.ts)
     await state.set('bookings', bookingKey, booking)
     await state.set('bookings', bookingId, booking)
+    
+    // Update bookings list for efficient retrieval
+    const existingBookingsList = await state.get('bookings', 'list') || []
+    const updatedBookingsList = [...existingBookingsList, booking]
+    await state.set('bookings', 'list', updatedBookingsList)
     
     // Get updated roster
     const roster = await getSessionRoster(sessionId, state)
@@ -195,22 +199,8 @@ export const handler: Handlers['DirectBooking'] = async (req, { emit, logger, st
 }
 
 async function getSessionRoster(sessionId: string, state: any) {
-  const allBookings = await state.get('bookings', '*')
-  const allFriends = await state.get('friends', '*')
+  const sessionBookings = await getSessionBookings(state, sessionId)
+  const allFriends = await state.get('friends', 'list') || []
   
-  if (!allBookings || !allFriends) {
-    return []
-  }
-  
-  const sessionBookings = Object.values(allBookings).filter(
-    (booking: any) => booking.sessionId === sessionId && booking.status === 'confirmed'
-  )
-  
-  return sessionBookings.map((booking: any) => {
-    const friend = allFriends[booking.friendId]
-    return {
-      name: friend?.name || 'Friend',
-      phoneMasked: booking.phoneE164.replace(/(\+\d{1,3})\d{3}(\d{3})\d{4}/, '$1***-***-$2')
-    }
-  })
+  return buildRosterFromBookings(sessionBookings, allFriends, 'confirmed')
 }

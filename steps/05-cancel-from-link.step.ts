@@ -1,8 +1,7 @@
 import { ApiRouteConfig, Handlers } from 'motia'
 import { z } from 'zod'
-import { CancelRequestSchema, CancelResponseSchema } from '../types/models'
+import { CancelRequestSchema, CancelResponseSchema, Booking, Session } from '../types/models'
 import { verifySignedToken } from '../types/utils'
-import { Booking } from '../types/models'
 
 export const config: ApiRouteConfig = {
   type: 'api',
@@ -56,7 +55,7 @@ export const handler: Handlers['CancelFromSignedLink'] = async (req, { emit, log
     }
     
     // Check cancellation deadline (12 hours before session)
-    const session = await state.get('sessions', sessionId)
+    const session = await state.get('sessions', sessionId) as Session
     if (session) {
       const sessionDate = new Date(session.date + 'T' + session.startTime + ':00')
       const now = new Date()
@@ -95,7 +94,7 @@ export const handler: Handlers['CancelFromSignedLink'] = async (req, { emit, log
         sessionId,
         friendId: booking.friendId,
         phoneE164,
-        canceledAt: updatedBooking.canceledAt
+        canceledAt: updatedBooking.canceledAt!
       }
     })
     

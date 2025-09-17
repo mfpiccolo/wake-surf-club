@@ -35,7 +35,7 @@ export const config: ApiRouteConfig = {
     409: z.object({ error: z.string() }),
     500: z.object({ error: z.string() })
   },
-  emits: ['session.created'],
+  emits: [],
   flows: ['wake-surf-club']
 }
 
@@ -78,6 +78,11 @@ export const handler: Handlers['AdminCreateSession'] = async (req, { emit, logge
     // Store the session
     await state.set('sessions', date, newSession)
     await state.set('sessions', sessionId, newSession)
+    
+    // Update sessions list for efficient retrieval
+    const existingSessionsList = await state.get('sessions', 'list') || []
+    const updatedSessionsList = [...existingSessionsList, newSession]
+    await state.set('sessions', 'list', updatedSessionsList)
 
     logger.info('Session created successfully', { 
       sessionId, 
@@ -86,19 +91,6 @@ export const handler: Handlers['AdminCreateSession'] = async (req, { emit, logge
       traceId 
     })
 
-    // Emit session created event
-    await emit({
-      topic: 'session.created',
-      data: {
-        sessionId,
-        date,
-        startTime,
-        endTime,
-        capacity,
-        status,
-        location: newSession.location
-      }
-    })
 
     return {
       status: 201,

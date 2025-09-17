@@ -4,6 +4,31 @@
 
 The frontend is built with **React 18** and **TypeScript**, using **Vite** for fast development and optimized builds. The design is **mobile-first** and optimized for the primary use case of friends booking sessions via SMS links.
 
+## Shared Utilities
+
+### sessionData.ts - Data Transformation Utilities
+
+**Purpose:** Centralized data transformation logic for session and booking data
+
+**Key Features:**
+- **Consistent Data Structure**: Ensures both AdminPanel and UserInterface use the same data format
+- **API Response Transformation**: Transforms API responses to match component expectations
+- **Type Safety**: Provides TypeScript interfaces for all data structures
+- **Shared Logic**: Eliminates code duplication between components
+
+**Usage:**
+```typescript
+import { loadSessionsFromAPI, SessionInfo } from '../utils/sessionData'
+
+// Load and transform sessions data
+const sessions = await loadSessionsFromAPI()
+```
+
+**Data Flow:**
+1. API returns `{ sessions: [{ session, roster, stats, waitlist? }] }`
+2. `transformSessionsData()` converts roster to bookings array
+3. Components receive consistent `SessionInfo[]` structure
+
 ## Main App Structure
 
 ### App.tsx - Main Application

@@ -79,8 +79,8 @@ export const handler: Handlers['BookFromSignedLink'] = async (req, { emit, logge
     }
     
     // Get current confirmed bookings count
-    const allBookings = await state.get('bookings', '*')
-    const confirmedBookings = Object.values(allBookings).filter(
+    const allBookings = await state.get('bookings', 'list') || []
+    const confirmedBookings = allBookings.filter(
       (booking: any) => booking.sessionId === sessionId && booking.status === 'confirmed'
     )
     
@@ -114,6 +114,11 @@ export const handler: Handlers['BookFromSignedLink'] = async (req, { emit, logge
     const bookingKey = `${sessionId}:${phoneE164}`
     await state.set('bookings', bookingKey, booking)
     await state.set('bookings', bookingId, booking)
+    
+    // Update bookings list for efficient retrieval
+    const existingBookingsList = await state.get('bookings', 'list') || []
+    const updatedBookingsList = [...existingBookingsList, booking]
+    await state.set('bookings', 'list', updatedBookingsList)
     
     // Get updated roster
     const roster = await getSessionRoster(sessionId, state)
@@ -166,10 +171,10 @@ export const handler: Handlers['BookFromSignedLink'] = async (req, { emit, logge
 }
 
 async function getSessionRoster(sessionId: string, state: any) {
-  const allBookings = await state.get('bookings', '*')
-  const allFriends = await state.get('friends', '*')
+  const allBookings = await state.get('bookings', 'list') || []
+  const allFriends = await state.get('friends', 'list') || []
   
-  const sessionBookings = Object.values(allBookings).filter(
+  const sessionBookings = allBookings.filter(
     (booking: any) => booking.sessionId === sessionId && booking.status === 'confirmed'
   )
   

@@ -99,42 +99,57 @@ Cancel a booking from a signed link.
 - `401` - Invalid or expired token
 - `500` - Internal server error
 
-### Get Next Session
-Get information about the next Tuesday session.
+### Get Sessions
+Get information about all sessions (public or admin based on authentication).
 
-**Endpoint:** `GET /api/session/next`
+**Endpoint:** `GET /api/sessions`
+
+**Headers (Optional for Admin Access):**
+```
+Authorization: Bearer <admin_token>
+```
 
 **Response (200 - Success):**
 ```json
 {
-  "session": {
-    "id": "session-uuid",
-    "date": "2024-01-16",
-    "startTime": "07:00",
-    "endTime": "09:00",
-    "capacity": 3,
-    "status": "published",
-    "location": "Lake Austin",
-    "createdAt": "2024-01-12T12:00:00.000Z"
-  },
-  "bookings": [
+  "sessions": [
     {
-      "id": "booking-uuid",
-      "friendName": "Alice Johnson",
-      "phoneMasked": "+1***-***-4567",
-      "status": "confirmed",
-      "createdAt": "2024-01-12T15:30:00.000Z"
+      "session": {
+        "id": "session-uuid",
+        "date": "2024-01-16",
+        "startTime": "07:00",
+        "endTime": "09:00",
+        "capacity": 3,
+        "status": "published",
+        "location": "Lake Austin"
+      },
+      "roster": [
+        {
+          "name": "Alice Johnson",
+          "phoneMasked": "+1***-***-4567"
+        }
+      ],
+      "stats": {
+        "confirmed": 1,
+        "available": 2
+      },
+      "waitlist": [
+        {
+          "id": "booking-uuid",
+          "friendName": "Bob Smith",
+          "phoneMasked": "+1***-***-6543",
+          "createdAt": "2024-01-12T15:30:00.000Z"
+        }
+      ]
     }
   ]
 }
 ```
 
-**Response (404 - No Session):**
-```json
-{
-  "error": "No upcoming session found"
-}
-```
+**Notes:**
+- Public access: Only shows published sessions, sorted by date (earliest first)
+- Admin access: Shows all sessions with waitlist info, sorted by date (newest first)
+- Waitlist field only included for admin access
 
 ### Download Calendar
 Download ICS calendar file for a session.
@@ -271,40 +286,40 @@ Authorization: Bearer <admin_token>
 - `404` - Friend not found
 - `500` - Internal server error
 
-### Get Admin Session Info
-Get detailed session information for admin.
+### Direct Booking
+Book a session directly without a signed token (for admin/frontend use).
 
-**Endpoint:** `GET /admin/session/next`
+**Endpoint:** `POST /api/book/direct`
 
-**Headers:**
-```
-Authorization: Bearer <admin_token>
+**Request Body:**
+```json
+{
+  "sessionId": "session-uuid",
+  "friendName": "Alice Johnson",
+  "phoneE164": "+15551234567"
+}
 ```
 
 **Response (200 - Success):**
 ```json
 {
-  "session": {
-    "id": "session-uuid",
-    "date": "2024-01-16",
-    "startTime": "07:00",
-    "endTime": "09:00",
-    "capacity": 3,
-    "status": "published",
-    "location": "Lake Austin",
-    "createdAt": "2024-01-12T12:00:00.000Z"
-  },
-  "bookings": [
+  "status": "confirmed",
+  "message": "You're confirmed for the session on 2024-01-16!",
+  "roster": [
     {
-      "id": "booking-uuid",
-      "friendName": "Alice Johnson",
-      "phoneMasked": "+1***-***-4567",
-      "status": "confirmed",
-      "createdAt": "2024-01-12T15:30:00.000Z"
+      "name": "Alice Johnson",
+      "phoneMasked": "+1***-***-4567"
     }
-  ]
+  ],
+  "bookingId": "booking-uuid",
+  "sessionDate": "2024-01-16"
 }
 ```
+
+**Error Responses:**
+- `400` - Invalid request or session not found
+- `409` - Session full or already booked
+- `500` - Internal server error
 
 ### Send Manual Invites
 Trigger manual invite blast to all active friends.
@@ -329,28 +344,6 @@ Authorization: Bearer <admin_token>
 - `400` - No active session found
 - `500` - Internal server error
 
-### Seed Demo Data
-Seed the system with demo data for testing.
-
-**Endpoint:** `POST /admin/seed-demo`
-
-**Headers:**
-```
-Authorization: Bearer <admin_token>
-```
-
-**Response (200 - Success):**
-```json
-{
-  "friendsCreated": 5,
-  "sessionCreated": true,
-  "message": "Demo data seeded successfully"
-}
-```
-
-**Error Responses:**
-- `401` - Invalid admin token
-- `500` - Internal server error
 
 ## JWT Token Structure
 

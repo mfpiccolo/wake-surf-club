@@ -1,6 +1,6 @@
 import { CronConfig, Handlers } from 'motia'
 import { Friend, Session } from '../types/models'
-import { createSignedToken } from '../types/utils'
+import { createSignedToken, calculateNextTuesdayDate, getActiveFriends } from '../types/utils'
 
 export const config: CronConfig = {
   type: 'cron',
@@ -20,11 +20,8 @@ export const handler: Handlers['SendInviteBlast'] = async ({ emit, logger, state
       throw new Error('Host signing secret not configured')
     }
     
-    // Get the next Tuesday session
-    const nextTuesdayDate = new Date()
-    nextTuesdayDate.setDate(nextTuesdayDate.getDate() + (2 - nextTuesdayDate.getDay() + 7) % 7) // Next Tuesday
-    const dateStr = nextTuesdayDate.toISOString().split('T')[0]
-    
+    // Get the next Tuesday session using utility
+    const dateStr = calculateNextTuesdayDate()
     const session = await state.get('sessions', dateStr) as Session
     if (!session) {
       logger.warn('No session found for next Tuesday', { date: dateStr, traceId })
@@ -36,11 +33,8 @@ export const handler: Handlers['SendInviteBlast'] = async ({ emit, logger, state
       return
     }
     
-    // Get all active friends
-    const allFriends = await state.get('friends', '*')
-    const activeFriends = Object.values(allFriends).filter(
-      (friend: any) => friend.active === true
-    ) as Friend[]
+    // Get all active friends using utility
+    const activeFriends = await getActiveFriends(state) as Friend[]
     
     logger.info('Sending invites to active friends', { 
       friendCount: activeFriends.length, 

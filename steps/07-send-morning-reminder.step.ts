@@ -23,10 +23,10 @@ export const handler: Handlers['SendMorningReminder'] = async ({ emit, logger, s
     }
     
     // Get all confirmed bookings for today's session
-    const allBookings = await state.get('bookings', '*')
-    const allFriends = await state.get('friends', '*')
+    const allBookings = await state.get('bookings', 'list') || []
+    const allFriends = await state.get('friends', 'list') || []
     
-    const confirmedBookings = Object.values(allBookings).filter(
+    const confirmedBookings = allBookings.filter(
       (booking: any) => booking.sessionId === session.id && booking.status === 'confirmed'
     ) as Booking[]
     

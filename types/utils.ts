@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken'
-import { format, nextTuesday, zonedTimeToUtc } from 'date-fns'
+import { format, nextTuesday } from 'date-fns'
 import { ClaimToken } from './models'
 
 // JWT utilities
@@ -46,16 +46,6 @@ export function getNextTuesday(timezone: string = 'America/Chicago'): string {
   return format(nextTue, 'yyyy-MM-dd')
 }
 
-export function getNextTuesdayDateTime(timezone: string = 'America/Chicago'): Date {
-  const now = new Date()
-  const nextTue = nextTuesday(now)
-  // Set to 7:00 AM in the specified timezone
-  const dateStr = format(nextTue, 'yyyy-MM-dd')
-  const timeStr = '07:00'
-  const dateTimeStr = `${dateStr}T${timeStr}:00`
-  
-  return zonedTimeToUtc(dateTimeStr, timezone)
-}
 
 export function formatPhoneForDisplay(phoneE164: string): string {
   // Convert +1234567890 to +1 (234) 567-890
@@ -125,4 +115,73 @@ export function isTimeInRange(
   const currentMin = zonedTime.getMinutes()
   
   return currentHour === targetHour && currentMin >= targetMinute && currentMin < targetMinute + 5
+}
+
+// Session utilities
+export function calculateNextTuesdayDate(): string {
+  const nextTuesdayDate = new Date()
+  nextTuesdayDate.setDate(nextTuesdayDate.getDate() + (2 - nextTuesdayDate.getDay() + 7) % 7) // Next Tuesday
+  return nextTuesdayDate.toISOString().split('T')[0]
+}
+
+export function getSessionDateRange(days: number = 60): string[] {
+  const dates: string[] = []
+  const today = new Date()
+  
+  for (let i = 0; i < days; i++) {
+    const checkDate = new Date(today)
+    checkDate.setDate(today.getDate() + i)
+    dates.push(checkDate.toISOString().split('T')[0])
+  }
+  
+  return dates
+}
+
+// Booking utilities
+export function buildRosterFromBookings(
+  bookings: any[], 
+  friends: any[], 
+  status: string = 'confirmed'
+): Array<{ name: string; phoneMasked: string }> {
+  return bookings
+    .filter(booking => booking.status === status)
+    .map(booking => {
+      const friend = friends[booking.friendId]
+      return {
+        name: friend?.name || 'Friend',
+        phoneMasked: maskPhone(booking.phoneE164)
+      }
+    })
+}
+
+export function calculateSessionStats(
+  bookings: any[], 
+  capacity: number
+): { confirmed: number; available: number; waitlisted: number } {
+  const confirmed = bookings.filter(b => b.status === 'confirmed').length
+  const waitlisted = bookings.filter(b => b.status === 'waitlisted').length
+  
+  return {
+    confirmed,
+    available: Math.max(0, capacity - confirmed),
+    waitlisted
+  }
+}
+
+// State management utilities
+export async function getSessionBookings(
+  state: any, 
+  sessionId: string
+): Promise<any[]> {
+  const allBookings = await state.get('bookings', 'list') || []
+  return allBookings.filter(
+    (booking: any) => booking.sessionId === sessionId
+  )
+}
+
+export async function getActiveFriends(state: any): Promise<any[]> {
+  const allFriends = await state.get('friends', 'list') || []
+  return allFriends.filter(
+    (friend: any) => friend.active === true
+  )
 }

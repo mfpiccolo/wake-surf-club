@@ -23,7 +23,7 @@ export const config: ApiRouteConfig = {
     401: z.object({ error: z.string() }),
     500: z.object({ error: z.string() })
   },
-  emits: ['friends.imported'],
+  emits: [],
   flows: ['wake-surf-club']
 }
 
@@ -128,13 +128,6 @@ export const handler: Handlers['AdminImportFriends'] = async (req, { emit, logge
       traceId 
     })
     
-    await emit({
-      topic: 'friends.imported',
-      data: {
-        imported: imported.length,
-        errors: errors
-      }
-    })
     
     return {
       status: 200,

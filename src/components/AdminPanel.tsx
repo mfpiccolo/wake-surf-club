@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Users, Calendar, Settings, Plus, Edit, Trash2, Send, Download } from 'lucide-react'
 import { format, parseISO, addDays } from 'date-fns'
 import EnhancedCalendar from './EnhancedCalendar'
+import { loadSessionsFromAPI, SessionInfo, Session } from '../utils/sessionData'
 
 interface Friend {
   id: string
@@ -10,30 +11,6 @@ interface Friend {
   phoneE164: string
   active: boolean
   createdAt: string
-}
-
-interface Session {
-  id: string
-  date: string
-  startTime: string
-  endTime: string
-  capacity: number
-  status: 'draft' | 'published' | 'closed'
-  location?: string
-  createdAt: string
-}
-
-interface Booking {
-  id: string
-  friendName: string
-  phoneMasked: string
-  status: 'confirmed' | 'canceled' | 'waitlisted'
-  createdAt: string
-}
-
-interface SessionInfo {
-  session: Session
-  bookings: Booking[]
 }
 
 const AdminPanel: React.FC = () => {
@@ -64,49 +41,43 @@ const AdminPanel: React.FC = () => {
 
   const loadFriends = async (retryCount = 0) => {
     try {
-      setLoading(true)
-      // This would call your friends API endpoint
       const response = await fetch('/admin/friends')
       if (response.ok) {
         const data = await response.json()
         setFriends(data.friends || [])
+      } else {
+        console.log('Failed to load friends:', response.status)
+        setFriends([]) // Set empty array on failure
       }
     } catch (err) {
+      console.log('Error loading friends:', err)
       // If backend isn't ready yet, retry after a delay
-      if (retryCount < 5) {
+      if (retryCount < 3) {
         setTimeout(() => {
           loadFriends(retryCount + 1)
-        }, 2000) // Wait 2 seconds before retry
+        }, 1000) // Wait 1 second before retry
       } else {
-        setError('Backend is not responding. Please check if the server is running.')
+        showToast('Backend is not responding. Please check if the server is running.', 'error')
+        setFriends([]) // Set empty array on final failure
       }
-    } finally {
-      setLoading(false)
     }
   }
 
   const loadSessions = async (retryCount = 0) => {
     try {
-      setLoading(true)
-      const response = await fetch('/admin/sessions')
-      if (response.ok) {
-        const data = await response.json()
-        // New API returns array of sessions
-        setSessions(data.sessions || [])
-      } else {
-        setError('Failed to load sessions')
-      }
+      const sessionsInfo = await loadSessionsFromAPI()
+      setSessions(sessionsInfo)
     } catch (err) {
+      console.log('Error loading sessions:', err)
       // If backend isn't ready yet, retry after a delay
-      if (retryCount < 5) {
+      if (retryCount < 3) {
         setTimeout(() => {
           loadSessions(retryCount + 1)
-        }, 2000) // Wait 2 seconds before retry
+        }, 1000) // Wait 1 second before retry
       } else {
-        setError('Backend is not responding. Please check if the server is running.')
+        showToast('Backend is not responding. Please check if the server is running.', 'error')
+        setSessions([]) // Set empty array on final failure
       }
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -117,7 +88,9 @@ const AdminPanel: React.FC = () => {
     try {
       const response = await fetch('/admin/friends/import', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
           friends: [newUser]
         })
@@ -129,7 +102,7 @@ const AdminPanel: React.FC = () => {
         loadFriends()
       }
     } catch (err) {
-      setError('Failed to add user')
+      showToast('Failed to add user', 'error')
     }
   }
 
@@ -145,7 +118,7 @@ const AdminPanel: React.FC = () => {
         loadFriends()
       }
     } catch (err) {
-      setError('Failed to delete user')
+      showToast('Failed to delete user', 'error')
     }
   }
 
@@ -159,38 +132,15 @@ const AdminPanel: React.FC = () => {
         alert('Invites sent successfully!')
       }
     } catch (err) {
-      setError('Failed to send invites')
+      showToast('Failed to send invites', 'error')
     }
   }
 
-  const handleSeedDemoData = async () => {
-    try {
-      setLoading(true)
-      const response = await fetch('/admin/seed-demo', {
-        method: 'POST'
-      })
-
-      if (response.ok) {
-        const data = await response.json()
-        alert(`Demo data seeded! Created ${data.friendsCreated} friends and session.`)
-        loadFriends()
-        loadSessions()
-      } else {
-        setError('Failed to seed demo data')
-      }
-    } catch (err) {
-      setError('Failed to seed demo data')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   // Calendar handlers
   const handleSessionCreate = async (date: string) => {
     try {
       setLoading(true)
-      setError(null)
-      setSuccess(null)
 
       const response = await fetch('/admin/session/create', {
         method: 'POST',
@@ -209,17 +159,15 @@ const AdminPanel: React.FC = () => {
       if (response.ok) {
         const data = await response.json()
         console.log('Session created:', data)
-        setSuccess(`Session created successfully for ${date}!`)
-        // Clear success message after 3 seconds
-        setTimeout(() => setSuccess(null), 3000)
+        showToast(`Session created successfully for ${date}!`, 'success')
         // Refresh the sessions list
         await loadSessions()
       } else {
         const errorData = await response.json()
-        setError(errorData.error || 'Failed to create session')
+        showToast(errorData.error || 'Failed to create session', 'error')
       }
     } catch (err) {
-      setError('Failed to create session')
+      showToast('Failed to create session', 'error')
     } finally {
       setLoading(false)
     }
@@ -230,7 +178,7 @@ const AdminPanel: React.FC = () => {
       // This would open an edit modal or navigate to edit page
       alert(`Editing session for ${session.date}. This would integrate with your session edit API.`)
     } catch (err) {
-      setError('Failed to edit session')
+      showToast('Failed to edit session', 'error')
     }
   }
 
@@ -240,7 +188,7 @@ const AdminPanel: React.FC = () => {
       alert(`Deleting session ${sessionId}. This would integrate with your session deletion API.`)
       loadSessions()
     } catch (err) {
-      setError('Failed to delete session')
+      showToast('Failed to delete session', 'error')
     }
   }
 
@@ -250,7 +198,7 @@ const AdminPanel: React.FC = () => {
       alert(`Canceling booking ${bookingId}. This would integrate with your booking cancellation API.`)
       loadSessions()
     } catch (err) {
-      setError('Failed to cancel booking')
+      showToast('Failed to cancel booking', 'error')
     }
   }
 
@@ -329,6 +277,7 @@ const AdminPanel: React.FC = () => {
           </div>
         </div>
       </div>
+
 
       {/* Navigation Tabs */}
       <div className="bg-white border-b">
@@ -449,7 +398,7 @@ const AdminPanel: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {friends.map((friend) => (
+                  {friends && friends.length > 0 ? friends.map((friend) => (
                     <tr key={friend.id}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         {friend.name}
@@ -484,7 +433,13 @@ const AdminPanel: React.FC = () => {
                         </button>
                       </td>
                     </tr>
-                  ))}
+                  )) : (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-4 text-center text-gray-500">
+                        No friends found. Add some friends to get started.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -504,13 +459,6 @@ const AdminPanel: React.FC = () => {
                   <Send className="w-4 h-4" />
                   <span>Send Invites</span>
                 </button>
-                <button
-                  onClick={handleSeedDemoData}
-                  className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 flex items-center space-x-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Seed Demo Data</span>
-                </button>
               </div>
             </div>
             
@@ -527,7 +475,7 @@ const AdminPanel: React.FC = () => {
             />
 
             {/* Quick Stats */}
-            {sessions.length > 0 && (
+            {sessions && sessions.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="bg-white shadow rounded-lg p-6">
                   <h3 className="text-lg font-semibold mb-2">Total Sessions</h3>
@@ -536,13 +484,13 @@ const AdminPanel: React.FC = () => {
                 <div className="bg-white shadow rounded-lg p-6">
                   <h3 className="text-lg font-semibold mb-2">Total Bookings</h3>
                   <p className="text-3xl font-bold text-green-600">
-                    {sessions.reduce((total, session) => total + session.bookings.length, 0)}
+                    {sessions.reduce((total, session) => total + (session.bookings?.length || 0), 0)}
                   </p>
                 </div>
                 <div className="bg-white shadow rounded-lg p-6">
                   <h3 className="text-lg font-semibold mb-2">Active Friends</h3>
                   <p className="text-3xl font-bold text-purple-600">
-                    {friends.filter(f => f.active).length}
+                    {friends ? friends.filter(f => f.active).length : 0}
                   </p>
                 </div>
               </div>

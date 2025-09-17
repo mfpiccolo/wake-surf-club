@@ -7,7 +7,7 @@ export const config: CronConfig = {
   name: 'SeedNextTuesdaySession',
   description: 'Create the next Tuesday session if it does not exist',
   cron: '0 12 * * FRI', // Every Friday at 12:00 PM
-  emits: ['session.created', 'session.exists'],
+  emits: [],
   flows: ['wake-surf-club']
 }
 
@@ -25,14 +25,6 @@ export const handler: Handlers['SeedNextTuesdaySession'] = async ({ emit, logger
         traceId 
       })
       
-      await emit({
-        topic: 'session.exists',
-        data: {
-          sessionId: existingSession.id,
-          date: nextTuesdayDate,
-          status: existingSession.status
-        }
-      })
       
       return
     }
@@ -56,23 +48,17 @@ export const handler: Handlers['SeedNextTuesdaySession'] = async ({ emit, logger
     // Also store by session ID for easy lookup
     await state.set('sessions', sessionId, newSession)
     
+    // Update sessions list for efficient retrieval
+    const existingSessionsList = await state.get('sessions', 'list') || []
+    const updatedSessionsList = [...existingSessionsList, newSession]
+    await state.set('sessions', 'list', updatedSessionsList)
+    
     logger.info('Next Tuesday session created', { 
       sessionId, 
       date: nextTuesdayDate,
       traceId 
     })
     
-    await emit({
-      topic: 'session.created',
-      data: {
-        sessionId,
-        date: nextTuesdayDate,
-        startTime: newSession.startTime,
-        endTime: newSession.endTime,
-        capacity: newSession.capacity,
-        status: newSession.status
-      }
-    })
     
   } catch (error: any) {
     logger.error('Failed to seed next Tuesday session', { 
@@ -80,12 +66,5 @@ export const handler: Handlers['SeedNextTuesdaySession'] = async ({ emit, logger
       traceId 
     })
     
-    await emit({
-      topic: 'session.seed.failed',
-      data: {
-        error: error.message,
-        failedAt: new Date().toISOString()
-      }
-    })
   }
 }

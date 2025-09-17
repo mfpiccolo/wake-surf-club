@@ -5,6 +5,7 @@
     "postinstall": "motia install",
     "setup": "node scripts/setup.js",
     "seed": "node scripts/seed-test-data.js",
+    "reseed": "node scripts/reseed-data.js",
     "dev": "motia dev --port 8000",
     "dev:frontend": "vite",
     "dev:full": "concurrently \"motia dev --port 8000\" \"vite\"",

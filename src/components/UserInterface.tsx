@@ -2,30 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { Calendar, Clock, Users, MapPin, CheckCircle, AlertCircle } from 'lucide-react'
 import { format, parseISO, isAfter, isBefore, addDays, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns'
 import EnhancedCalendar from './EnhancedCalendar'
+import { loadSessionsFromAPI, SessionInfo } from '../utils/sessionData'
 
-interface Session {
-  id: string
-  date: string
-  startTime: string
-  endTime: string
-  capacity: number
-  status: 'draft' | 'published' | 'closed'
-  location?: string
-  createdAt: string
-}
-
-interface Booking {
-  id: string
-  friendName: string
-  phoneMasked: string
-  status: 'confirmed' | 'canceled' | 'waitlisted'
-  createdAt: string
-}
-
-interface SessionInfo {
-  session: Session
-  bookings: Booking[]
-}
+// Interfaces are now imported from shared utility
 
 const UserInterface: React.FC = () => {
   const [sessions, setSessions] = useState<SessionInfo[]>([])
@@ -56,24 +35,8 @@ const UserInterface: React.FC = () => {
   const loadSessions = async (retryCount = 0) => {
     try {
       setLoading(true)
-      const response = await fetch('/api/sessions')
-      if (response.ok) {
-        const data = await response.json()
-        // Transform API response to match calendar component expectations
-        const sessionsInfo = data.sessions.map((sessionData: any) => ({
-          session: sessionData.session,
-          bookings: sessionData.roster.map((rosterItem: any, index: number) => ({
-            id: `booking-${index}`,
-            friendName: rosterItem.name,
-            phoneMasked: rosterItem.phoneMasked,
-            status: 'confirmed' as const,
-            createdAt: new Date().toISOString()
-          }))
-        }))
-        setSessions(sessionsInfo)
-      } else {
-        setError('Failed to load session information')
-      }
+      const sessionsInfo = await loadSessionsFromAPI()
+      setSessions(sessionsInfo)
     } catch (err) {
       // If backend isn't ready yet, retry after a delay
       if (retryCount < 5) {
@@ -113,32 +76,52 @@ const UserInterface: React.FC = () => {
         // Handle different response statuses
         switch (data.status) {
           case 'confirmed':
+            setBookingStatus('success')
+            setBookingMessage(data.message || 'Successfully booked! You will receive a confirmation SMS.')
             showToast(data.message || 'Successfully booked! You will receive a confirmation SMS.', 'success')
             loadSessions() // Refresh to show updated booking count
             break
             
           case 'already_booked':
+            setBookingStatus('error')
+            setBookingMessage(data.message || 'You are already booked for this session!')
             showToast(data.message || 'You are already booked for this session!', 'error')
             break
             
           case 'full':
+            setBookingStatus('error')
+            setBookingMessage(data.message || 'Sorry, this session is full.')
             showToast(data.message || 'Sorry, this session is full.', 'error')
             break
             
           case 'waitlisted':
+            setBookingStatus('success')
+            setBookingMessage(data.message || 'You are on the waitlist for this session.')
             showToast(data.message || 'You are on the waitlist for this session.', 'success')
             loadSessions() // Refresh to show updated booking count
             break
             
           default:
+            setBookingStatus('error')
+            setBookingMessage('Unknown booking status received.')
             showToast('Unknown booking status received.', 'error')
         }
       } else {
         const errorData = await response.json()
+        setBookingStatus('error')
+        setBookingMessage(errorData.error || 'Booking failed')
         showToast(errorData.error || 'Booking failed', 'error')
       }
     } catch (err) {
+      setBookingStatus('error')
+      setBookingMessage('Booking failed. Please try again.')
       showToast('Booking failed. Please try again.', 'error')
+    } finally {
+      // Reset booking status after a delay to allow user to see the result
+      setTimeout(() => {
+        setBookingStatus('idle')
+        setBookingMessage('')
+      }, 3000)
     }
   }
 
